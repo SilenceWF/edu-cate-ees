@@ -10,6 +10,7 @@
             @include('partials.dept', ['department' => $user->department])
             <span>{{ loc($user->group?->name) }}</span>·<span>{{ loc($p['track']?->name) }}</span>·<span>{{ __('admin.roles.'.$user->role) }}</span>
             @unless ($user->is_active)<span class="chip bg-red-100 text-red-800 !text-xs">{{ __('admin.employees.inactive') }}</span>@endunless
+            @if (! $user->is_active && $user->deactivated_by_sync_at)<span class="text-sm">{{ __('admin.entra.deactivated_by_sync', ['date' => local_dt($user->deactivated_by_sync_at, 'd/m/Y')]) }}</span>@endif
         </p>
     </div>
     <div class="flex gap-2">

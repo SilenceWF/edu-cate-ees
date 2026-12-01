@@ -72,6 +72,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/employees/{user}/remind', [Admin\EmployeeController::class, 'remind'])->name('employees.remind');
         Route::get('/employees/{user}/certificate', [Admin\EmployeeController::class, 'certificate'])->name('employees.certificate');
 
+        Route::get('/microsoft-365', [Admin\EntraController::class, 'pending'])->name('entra.pending');
+        Route::post('/microsoft-365/approve', [Admin\EntraController::class, 'approve'])->name('entra.approve');
+        Route::post('/microsoft-365/ignore', [Admin\EntraController::class, 'ignore'])->name('entra.ignore');
+        Route::post('/microsoft-365/{candidate}/restore', [Admin\EntraController::class, 'restore'])->name('entra.restore');
+
         Route::get('/import', [Admin\ImportController::class, 'form'])->name('import');
         Route::post('/import/preview', [Admin\ImportController::class, 'preview'])->name('import.preview');
         Route::post('/import/apply', [Admin\ImportController::class, 'apply'])->name('import.apply');
@@ -108,6 +113,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/settings/mail/test', [Admin\SettingsController::class, 'mailTest'])->name('settings.mail.test');
             Route::post('/settings/favicon', [Admin\SettingsController::class, 'favicon'])->name('settings.favicon');
             Route::delete('/settings/favicon', [Admin\SettingsController::class, 'faviconRemove'])->name('settings.favicon.remove');
+            Route::put('/settings/entra', [Admin\EntraController::class, 'settings'])->name('settings.entra');
+            Route::post('/settings/entra/run', [Admin\EntraController::class, 'run'])->name('settings.entra.run');
             Route::post('/settings/pack', [Admin\SettingsController::class, 'packUpload'])->name('settings.pack');
             Route::get('/settings/pack/export', [Admin\SettingsController::class, 'packExport'])->name('settings.pack.export');
         });

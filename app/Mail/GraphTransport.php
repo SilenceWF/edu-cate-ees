@@ -2,9 +2,10 @@
 
 namespace App\Mail;
 
+use App\Support\GraphToken;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -55,25 +56,11 @@ class GraphTransport extends AbstractTransport
 
     private function token(): string
     {
-        $key = 'graph-mail-token:'.sha1($this->tenant.'|'.$this->clientId);
-
-        return Cache::remember($key, now()->addMinutes(50), function () {
-            $response = Http::asForm()->timeout(30)->post(
-                'https://login.microsoftonline.com/'.rawurlencode($this->tenant).'/oauth2/v2.0/token',
-                [
-                    'grant_type' => 'client_credentials',
-                    'client_id' => $this->clientId,
-                    'client_secret' => $this->clientSecret,
-                    'scope' => 'https://graph.microsoft.com/.default',
-                ],
-            );
-
-            if (! $response->successful() || ! $response->json('access_token')) {
-                throw new TransportException($this->explain($response, null));
-            }
-
-            return (string) $response->json('access_token');
-        });
+        try {
+            return GraphToken::get($this->tenant, $this->clientId, $this->clientSecret, fn (Response $r) => $this->explain($r, null));
+        } catch (RuntimeException $e) {
+            throw new TransportException($e->getMessage(), 0, $e);
+        }
     }
 
     private function payload(Email $email): array
@@ -113,18 +100,8 @@ class GraphTransport extends AbstractTransport
     /** Turn a Graph / Entra error into a message an admin can act on. */
     private function explain(Response $response, ?string $from): string
     {
-        $code = (string) ($response->json('error.code') ?? $response->json('error') ?? '');
-        $detail = (string) ($response->json('error.message') ?? $response->json('error_description') ?? '');
-
-        $key = match (true) {
-            in_array($code, ['invalid_client', 'unauthorized_client'], true) || str_contains($detail, 'AADSTS7000215') => 'bad_secret',
-            str_contains($detail, 'AADSTS7000222') => 'expired_secret',
-            in_array($code, ['invalid_request', 'invalid_tenant'], true) || str_contains($detail, 'AADSTS90002') => 'bad_tenant',
-            $response->status() === 403 || $code === 'ErrorAccessDenied' => 'access_denied',
-            $response->status() === 404 || in_array($code, ['ErrorInvalidUser', 'MailboxNotEnabledForRESTAPI', 'ResourceNotFound'], true) => 'mailbox_not_found',
-            default => 'generic',
-        };
-
-        return __('admin.mail.errors.'.$key, ['from' => $from ?? '—', 'status' => $response->status(), 'detail' => mb_substr($detail, 0, 200)]);
+        return __('admin.mail.errors.'.GraphToken::errorKey($response), [
+            'from' => $from ?? '—', 'status' => $response->status(), 'detail' => GraphToken::detail($response),
+        ]);
     }
 }

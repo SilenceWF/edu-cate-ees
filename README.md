@@ -19,7 +19,7 @@ Everything company-specific (name, logo, colours, policies, modules, questions, 
 - **Training cycles (campaigns).** Start a new cycle each year; history is kept. A new policy version triggers re-acknowledgment of that policy only.
 - **In-browser content editor** for policies, modules, questions and the toolkit, with export back to a pack.
 - **ISMS Toolkit.** Procedures, forms and guides (with when to use them, who fills them in, a worked example and related documents) for supervisors, HR, admins and anyone granted access. People download a fresh dated copy of each template and submit completed forms to the security officer, with the file attached by email when server sending is on. Every download and submission is audited.
-- **Microsoft Entra ID (Azure AD) single sign-on**, plus optional email and password sign-in.
+- **Microsoft Entra ID (Azure AD) single sign-on**, plus optional email and password sign-in, and a nightly **directory sync** (new people to an approval list, leavers deactivated).
 - **Greek and English** interface; packs can provide content in both.
 - **Intranet-ready.** No CDNs, with all fonts, icons and scripts bundled. Runs on SQLite or MySQL 8.
 - **Tamper-evident audit log.** Each entry is hash-chained to the previous one, and database triggers block updates and deletes.
@@ -121,6 +121,25 @@ The platform can send reminders from a Microsoft 365 mailbox through Microsoft G
 
 To change the sender later, IT updates the scope filter and you update `MAIL_FROM_ADDRESS`.
 
+## Automatic sync with Microsoft 365
+
+Every night the platform can read the Microsoft 365 directory and keep the roster in step:
+
+- **New people** (enabled accounts with a licence, members only) go to a waiting list: **Admin → dashboard → "N new from Microsoft 365"**. Pick a group and department, then press **Add**; press **Ignore** for accounts that need no training. Nobody is added on their own.
+- **Leavers** (account deleted, disabled or without a licence) are deactivated. Their records stay. If IT re-enables the account, the next sync re-activates them. People deactivated by hand, kiosk staff without email and administrators are never touched.
+- **Safety brake:** if a run would deactivate more than 10 people (or 15% of linked people), it deactivates nobody and asks the admin to confirm.
+- **Exclusions:** patterns such as `abxvan*` in **Admin → Settings → Microsoft 365 sync**.
+
+Setup:
+
+1. IT adds the Microsoft Graph **application** permission `User.Read.All` to the same Entra app and presses **Grant admin consent**. `MICROSOFT_TENANT_ID` must be the real tenant ID.
+2. In **Admin → Settings → Microsoft 365 sync**, press **Test (no changes)**, check the report, then tick **Sync enabled** and save.
+3. Schedule it on the server, daily (for example at 02:15):
+    - Linux / Docker: a cron entry `* * * * * cd /path/to/app && php artisan schedule:run`, or `15 2 * * * cd /path/to/app && php artisan entra:sync`.
+    - Windows (e.g. Laragon): Task Scheduler → **Create Task** → run whether the user is logged on or not → trigger *Daily 02:15* → action *Start a program*: program `C:\laragon\bin\php\<version>\php.exe`, arguments `artisan entra:sync`, start in the application folder.
+
+`php artisan entra:sync --dry-run` shows what would change without changing anything.
+
 ## Where is my data? Backups
 
 | What | Where |
@@ -148,6 +167,7 @@ Make changes through the admin screens or `php artisan tinker` rather than by ed
 | `php artisan toolkit:import [pack folder]` | Import or refresh the toolkit from `toolkit.yaml` and the documents in the pack's `toolkit/` folder (default: the installed pack) |
 | `php artisan pack:export` | Write the current content (as edited in the UI) to a pack zip |
 | `php artisan user:password <email>` | Set a local-login password |
+| `php artisan entra:sync [--dry-run]` | Sync the roster with Microsoft 365 |
 | `php artisan audit:verify` | Verify the audit log hash chain |
 | `php artisan test` | Run the test suite |
 

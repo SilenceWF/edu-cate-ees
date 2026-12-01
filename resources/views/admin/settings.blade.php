@@ -73,6 +73,73 @@
         @endif
     </section>
 
+    <section class="card" id="entra">
+        @php($last = $entra->lastRun())
+        @php($report = session('entra_report'))
+        <h2 class="flex items-center gap-3 text-2xl">{!! icon_svg('refresh-cw', 'size-6') !!}{{ __('admin.entra.title') }}</h2>
+        <p class="mt-2 text-muted">{{ __('admin.entra.lead') }}</p>
+        @if ($entraMissing)
+            <p class="mt-4 rounded-xl bg-canvas p-3 text-sm">{{ __('admin.entra.not_configured') }}<br><strong>{{ __('admin.entra.missing', ['keys' => implode(', ', $entraMissing)]) }}</strong></p>
+        @endif
+        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt class="font-bold">{{ __('admin.mail.status') }}</dt>
+            <dd>@if ($entra->enabled())<span class="chip bg-emerald-100 text-emerald-800 !text-xs">{{ __('admin.mail.on') }}</span>@else<span class="chip bg-slate-100 text-slate-700 !text-xs">{{ __('admin.mail.off') }}</span>@endif</dd>
+            <dt class="font-bold">{{ __('admin.entra.last_run') }}</dt>
+            <dd>
+                @if ($last)
+                    {{ local_dt($last['ran_at'] ?? null) }}
+                    @if (! empty($last['error']))<span class="block font-semibold text-red-800">{{ $last['error'] }}</span>
+                    @else<span class="block text-muted">{{ __('admin.entra.summary', ['accounts' => $last['accounts'] ?? 0, 'eligible' => $last['eligible'] ?? 0, 'skipped' => $last['skipped'] ?? 0]) }}</span>@endif
+                    @if (! empty($last['brake']) && empty($last['applied_deactivations']))<span class="block font-semibold text-amber-800">{{ __('admin.entra.brake', ['count' => count($last['deactivate'] ?? [])]) }}</span>@endif
+                @else{{ __('admin.entra.never') }}@endif
+            </dd>
+        </dl>
+        @error('entra')<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">{{ $message }}</p>@enderror
+
+        @if ($report)
+            <div class="mt-4 rounded-2xl border border-line p-4 text-sm">
+                <p class="font-bold">@if ($report['dry_run']){{ __('admin.entra.dry_run_note') }} @endif{{ __('admin.entra.summary', ['accounts' => $report['accounts'], 'eligible' => $report['eligible'], 'skipped' => $report['skipped']]) }}</p>
+                @foreach (['new_candidates', 'linked', 'email_updated', 'reactivate', 'deactivate', 'not_found'] as $key)
+                    @if ($report[$key])
+                        <details class="mt-2" @if (in_array($key, ['deactivate', 'new_candidates'])) open @endif>
+                            <summary class="cursor-pointer font-bold">{{ __('admin.entra.report.'.$key) }} ({{ count($report[$key]) }})</summary>
+                            <ul class="mt-1 list-disc pl-5 text-muted">@foreach ($report[$key] as $line)<li>{{ $line }}</li>@endforeach</ul>
+                        </details>
+                    @endif
+                @endforeach
+                @if ($report['brake'] && ! $report['applied_deactivations'])
+                    <p class="mt-3 rounded-xl bg-amber-50 p-3 font-semibold text-amber-900">{{ __('admin.entra.brake', ['count' => count($report['deactivate'])]) }}</p>
+                    @unless ($report['dry_run'])
+                        <form method="POST" action="{{ route('admin.settings.entra.run') }}" class="mt-2" onsubmit="return confirm(@js(__('admin.entra.confirm_force', ['count' => count($report['deactivate'])])))">
+                            @csrf<input type="hidden" name="force" value="1"><button class="btn-ghost btn-sm text-red-700">{{ __('admin.entra.force') }}</button>
+                        </form>
+                    @endunless
+                @endif
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.settings.entra') }}" class="mt-4 space-y-3">
+            @csrf @method('PUT')
+            <label class="flex items-center gap-3 font-bold"><input type="checkbox" name="enabled" value="1" class="size-6 accent-[var(--brand)]" @checked($entra->enabled())>{{ __('admin.entra.enabled') }}</label>
+            <div>
+                <label class="label" for="exclusions">{{ __('admin.entra.exclusions') }}</label>
+                <textarea class="field min-h-24 font-mono text-sm" id="exclusions" name="exclusions" rows="3" placeholder="abxvan*">{{ setting('entra_sync.exclusions') }}</textarea>
+                <p class="mt-1 text-sm text-muted">{{ __('admin.entra.exclusions_hint') }}</p>
+            </div>
+            <button class="btn-dark btn-sm">{{ __('ui.action.save') }}</button>
+        </form>
+        @unless ($entraMissing)
+            <div class="mt-4 flex flex-wrap gap-3 border-t border-line pt-4">
+                <form method="POST" action="{{ route('admin.settings.entra.run') }}">@csrf<input type="hidden" name="dry_run" value="1"><button class="btn-ghost btn-sm">{!! icon_svg('flask-conical', 'size-4') !!}{{ __('admin.entra.dry_run') }}</button></form>
+                @if ($entra->enabled())
+                    <form method="POST" action="{{ route('admin.settings.entra.run') }}">@csrf<button class="btn-dark btn-sm">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.entra.run_now') }}</button></form>
+                @endif
+                <a href="{{ route('admin.entra.pending') }}" class="btn-ghost btn-sm">{!! icon_svg('user-plus', 'size-4') !!}{{ __('admin.entra.pending_title') }} ({{ \App\Models\EntraCandidate::pending()->count() }})</a>
+            </div>
+            <p class="mt-3 text-sm text-muted">{{ __('admin.entra.schedule_hint') }}</p>
+        @endunless
+    </section>
+
     <section class="card">
         <h2 class="flex items-center gap-3 text-2xl">{!! icon_svg('image', 'size-6') !!}{{ __('admin.logo.title') }}</h2>
         <p class="mt-2 text-muted">{{ __('admin.logo.lead') }}</p>

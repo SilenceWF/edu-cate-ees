@@ -9,7 +9,9 @@ use App\Packs\PackException;
 use App\Packs\PackExporter;
 use App\Packs\PackLoader;
 use App\Services\Audit;
+use App\Services\EntraSync;
 use App\Support\Favicon;
+use App\Support\GraphToken;
 use App\Support\Logo;
 use App\Support\MailStatus;
 use App\Support\Settings;
@@ -22,7 +24,7 @@ use Throwable;
 
 class SettingsController extends Controller
 {
-    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, MailStatus $mail)
+    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, MailStatus $mail, EntraSync $entra)
     {
         return view('admin.settings', [
             'campaigns' => Campaign::orderByDesc('id')->get(),
@@ -31,6 +33,8 @@ class SettingsController extends Controller
             'logoUrl' => $logo->url(),
             'faviconUrl' => $favicon->url(),
             'mail' => $mail,
+            'entra' => $entra,
+            'entraMissing' => GraphToken::missing(),
         ]);
     }
 

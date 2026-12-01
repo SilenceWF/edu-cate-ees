@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Department;
+use App\Models\EntraCandidate;
 use App\Models\TrainingGroup;
 use App\Models\TrainingSession;
 use App\Services\Roster;
@@ -52,6 +53,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'campaign' => $campaign,
             'canSendMail' => app(MailStatus::class)->canSend(),
+            'entraPending' => EntraCandidate::pending()->count(),
             'campaigns' => Campaign::orderByDesc('id')->get(),
             'kpis' => $kpis,
             'groups' => $groups,

@@ -31,15 +31,7 @@ class MailStatus
             $missing[] = 'MAIL_FROM_ADDRESS';
         }
         if ($this->mailer() === 'graph') {
-            foreach (['client_id' => 'MICROSOFT_CLIENT_ID', 'client_secret' => 'MICROSOFT_CLIENT_SECRET'] as $key => $env) {
-                if (blank(config("services.microsoft.$key"))) {
-                    $missing[] = $env;
-                }
-            }
-            // App-only tokens need the real tenant, not the multi-tenant "common" endpoint used for sign-in.
-            if (in_array((string) config('services.microsoft.tenant'), ['', 'common', 'organizations', 'consumers'], true)) {
-                $missing[] = 'MICROSOFT_TENANT_ID';
-            }
+            $missing = array_merge($missing, GraphToken::missing());
         }
 
         return $missing;

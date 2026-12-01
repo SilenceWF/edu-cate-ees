@@ -25,6 +25,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'can_access_toolkit' => 'boolean',
             'last_login_at' => 'datetime',
+            'deactivated_by_sync_at' => 'datetime',
         ];
     }
 

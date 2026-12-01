@@ -13,6 +13,9 @@
                 @foreach ($campaigns as $c)<option value="{{ $c->id }}" @selected($c->id === $campaign->id)>{{ $c->name }}{{ $c->is_current ? ' ●' : '' }}</option>@endforeach
             </select></form>
         @endif
+        @if ($entraPending)
+            <a href="{{ route('admin.entra.pending') }}" class="chip gap-2 bg-amber-100 text-amber-900 hover:underline">{!! icon_svg('user-plus', 'size-4') !!}{{ trans_choice('admin.entra.badge', $entraPending, ['count' => $entraPending]) }}</a>
+        @endif
         <a href="{{ route('admin.employees.create') }}" class="btn-ghost btn-sm">{!! icon_svg('user-plus', 'size-4') !!}{{ __('admin.employees.add') }}</a>
         <a href="{{ route('admin.exports.compliance') }}" class="btn-primary btn-sm">{!! icon_svg('download', 'size-4') !!}{{ __('admin.exports.compliance_short') }}</a>
     </div>
