@@ -86,6 +86,17 @@ The app is now on port `8080` (change `HTTP_PORT` in `.env`). Put your own pack 
 
 Keep your pack in a **private** repository: `packs/*` is git-ignored here, apart from the skeleton and the demo.
 
+## HTTPS
+
+Serve the app over HTTPS, even on an intranet. In `.env`, with `APP_URL=https://<your-host>`:
+
+```dotenv
+SESSION_SECURE_COOKIE=true
+FORCE_HTTPS=true
+```
+
+`FORCE_HTTPS=true` redirects every `http://` request to `https://` and builds all links with https. Behind a reverse proxy that terminates TLS, also set `TRUSTED_PROXIES`. Then run `php artisan optimize`.
+
 ## Microsoft Entra ID sign-in
 
 1. In the Entra admin centre, go to **App registrations → New registration**.

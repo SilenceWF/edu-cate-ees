@@ -69,6 +69,17 @@ docker compose exec app php artisan pack:install packs/<φάκελος-εται�
 
 **Διαχείριση → Εισαγωγή Excel.** Μορφή: Α = ομάδα εκπαίδευσης, Β = τμήμα (με το χρώμα του οργανογράμματος ως φόντο κελιού), Γ = ονοματεπώνυμο, Δ = τύπος εκπαίδευσης (π.χ. «Βασική» → πρόγραμμα παραγωγής/αποθήκης, «Διαχειριστών» → Πληροφορική), Ε = email (προαιρετικό). Πρώτα βλέπετε τις αλλαγές και μετά επιβεβαιώνετε.
 
+## HTTPS
+
+Σερβίρετε την εφαρμογή με HTTPS, ακόμα και σε εσωτερικό δίκτυο. Στο `.env`, με `APP_URL=https://<διεύθυνση>`:
+
+```dotenv
+SESSION_SECURE_COOKIE=true
+FORCE_HTTPS=true
+```
+
+Το `FORCE_HTTPS=true` στέλνει κάθε αίτημα `http://` στο `https://` και φτιάχνει όλους τους συνδέσμους με https. Πίσω από reverse proxy που κάνει το TLS, ορίστε και το `TRUSTED_PROXIES`. Μετά τρέξτε `php artisan optimize`.
+
 ## Σύνδεση με Microsoft Entra ID
 
 1. Entra admin centre → **App registrations → New registration**.
