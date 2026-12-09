@@ -42,16 +42,11 @@ class PackExporter
             'import' => setting('import', []),
             'locations' => setting('locations', []),
         ];
-        if ($logo = setting('branding.logo')) {
-            if (is_file(storage_path('app/pack/branding/'.$logo))) {
-                File::copy(storage_path('app/pack/branding/'.$logo), "$dir/branding/$logo");
-                $manifest['branding']['logo'] = 'branding/'.$logo;
-            }
-        }
-        if ($favicon = setting('branding.favicon')) {
-            if (is_file(storage_path('app/pack/branding/'.$favicon))) {
-                File::copy(storage_path('app/pack/branding/'.$favicon), "$dir/branding/$favicon");
-                $manifest['branding']['favicon'] = 'branding/'.$favicon;
+        foreach (['logo', 'favicon', 'signature'] as $key) {
+            $file = setting('branding.'.$key);
+            if ($file && is_file(storage_path('app/pack/branding/'.$file))) {
+                File::copy(storage_path('app/pack/branding/'.$file), "$dir/branding/$file");
+                $manifest['branding'][$key] = 'branding/'.$file;
             }
         }
         $this->write("$dir/pack.yaml", $manifest);

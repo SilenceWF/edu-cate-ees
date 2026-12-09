@@ -37,6 +37,8 @@
     .footer table { width: 100%; border-collapse: collapse; }
     .footer td { vertical-align: bottom; font-size: 9pt; line-height: 1.4; }
     .line { border-top: 0.3mm solid #17171a; padding-top: 2mm; width: 95mm; }
+    .sig { height: 16mm; width: 95mm; margin-bottom: -1.5mm; } /* the ink sits slightly over the line */
+    .sig img { height: 16mm; } /* dompdf ignores max-height on SVG: give an explicit height */
     .small { font-size: 7.5pt; color: #6b6f76; line-height: 1.5; text-align: right; }
 </style>
 </head>
@@ -75,6 +77,7 @@
 <div class="footer">
     <table><tr>
         <td style="width: 55%;">
+            @if ($signature ?? null)<div class="sig"><img src="{{ $signature }}" alt=""></div>@endif
             <div class="line"><strong>{{ setting('company.signatory.name') }}</strong><br>{{ loc(setting('company.signatory.title')) }}</div>
         </td>
         <td class="small">

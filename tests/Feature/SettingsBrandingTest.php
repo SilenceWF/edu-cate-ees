@@ -10,6 +10,7 @@ use App\Services\Progress;
 use App\Support\Favicon;
 use App\Support\Logo;
 use App\Support\Settings;
+use App\Support\Signature;
 use App\Support\SystemCheck;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
@@ -195,5 +196,47 @@ class SettingsBrandingTest extends TestCase
 
         $this->actingAs($this->admin)->post('/admin/settings/favicon', ['favicon' => new UploadedFile($path, 'favicon.ico', null, null, true)])
             ->assertSessionHasErrors('favicon');
+    }
+
+    public function test_signature_upload_is_private_and_reaches_the_certificate_settings(): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10"><path d="M1 8 C 8 0, 14 0, 29 5" fill="none" stroke="#000"/></svg>';
+        $this->actingAs($this->admin)->post('/admin/settings/signature', ['signature' => $this->svg($svg)])->assertSessionHasNoErrors();
+        app(Settings::class)->flush();
+
+        $uri = app(Signature::class)->dataUri();
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $uri);
+        $this->assertNull(app(Signature::class)->url()); // never served at a URL
+        $this->actingAs($this->admin)->get('/admin/settings')->assertOk()->assertSee($uri, false);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'settings.signature_changed']);
+
+        $this->actingAs($this->admin)->delete('/admin/settings/signature')->assertSessionHasNoErrors();
+        app(Settings::class)->flush();
+        $this->assertNull(app(Signature::class)->dataUri());
+    }
+
+    public function test_unsafe_or_wrong_signature_files_are_rejected(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/settings/signature', ['signature' => $this->svg('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')])
+            ->assertSessionHasErrors('signature');
+        $jpg = new UploadedFile($this->png()->getRealPath(), 'sig.jpg', 'image/jpeg', null, true);
+        $this->actingAs($this->admin)->post('/admin/settings/signature', ['signature' => $jpg])->assertSessionHasErrors('signature');
+        $this->assertNull(app(Signature::class)->dataUri());
+    }
+
+    public function test_pack_signature_is_installed_and_exported(): void
+    {
+        $dir = sys_get_temp_dir().'/sigpack-'.uniqid();
+        File::copyDirectory(base_path('packs/demo'), $dir);
+        File::ensureDirectoryExists($dir.'/branding');
+        file_put_contents($dir.'/branding/signature.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1 1 L9 9"/></svg>');
+        $yaml = file_get_contents($dir.'/pack.yaml');
+        file_put_contents($dir.'/pack.yaml', preg_replace('/^branding:\n/m', "branding:\n  signature: branding/signature.svg\n", $yaml, 1));
+
+        app(PackLoader::class)->install($dir);
+        app(Settings::class)->flush();
+        $this->assertSame('signature.svg', setting('branding.signature'));
+        $this->assertNotNull(app(Signature::class)->dataUri());
+        File::deleteDirectory($dir);
     }
 }

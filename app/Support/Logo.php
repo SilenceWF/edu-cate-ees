@@ -39,6 +39,18 @@ class Logo
         return $path ? route('brand.'.static::KEY, ['v' => filemtime($path)]) : null;
     }
 
+    /** The image as a data: URI, for PDFs and for previews that must not use a public URL. */
+    public function dataUri(): ?string
+    {
+        $path = $this->path();
+        if (! $path) {
+            return null;
+        }
+        $mime = str_ends_with($path, '.svg') ? 'image/svg+xml' : mime_content_type($path);
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
+    }
+
     /** Store an admin-uploaded logo. Throws InvalidArgumentException with a user-facing message. */
     public function store(UploadedFile $file): void
     {

@@ -38,12 +38,6 @@ class BrandController extends Controller
     /** Logo embedded as a data URI, for PDFs (which cannot fetch authenticated URLs). */
     public static function logoDataUri(): ?string
     {
-        $path = app(Logo::class)->path();
-        if (! $path) {
-            return null;
-        }
-        $mime = str_ends_with($path, '.svg') ? 'image/svg+xml' : mime_content_type($path);
-
-        return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($path));
+        return app(Logo::class)->dataUri();
     }
 }

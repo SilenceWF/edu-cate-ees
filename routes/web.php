@@ -111,6 +111,8 @@ Route::middleware('auth')->group(function () {
             Route::put('/settings/mail', [Admin\SettingsController::class, 'mailToggle'])->name('settings.mail');
             Route::get('/settings/mail/preview', [Admin\SettingsController::class, 'mailPreview'])->name('settings.mail.preview');
             Route::post('/settings/mail/test', [Admin\SettingsController::class, 'mailTest'])->name('settings.mail.test');
+            Route::post('/settings/signature', [Admin\SettingsController::class, 'signature'])->name('settings.signature');
+            Route::delete('/settings/signature', [Admin\SettingsController::class, 'signatureRemove'])->name('settings.signature.remove');
             Route::post('/settings/favicon', [Admin\SettingsController::class, 'favicon'])->name('settings.favicon');
             Route::delete('/settings/favicon', [Admin\SettingsController::class, 'faviconRemove'])->name('settings.favicon.remove');
             Route::put('/settings/entra', [Admin\EntraController::class, 'settings'])->name('settings.entra');

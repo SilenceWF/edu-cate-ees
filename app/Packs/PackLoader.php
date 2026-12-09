@@ -220,14 +220,19 @@ class PackLoader
         $m = $pack['manifest'];
         $dir = $pack['dir'];
 
-        // A logo uploaded in Admin → Settings wins over the pack's, like the PIN and pass mark.
+        // Images uploaded in Admin → Settings win over the pack's, like the PIN and pass mark.
         $current = (array) $this->settings->get('branding', []);
-        $keepAdminLogo = ($current['logo_source'] ?? null) === 'admin';
-        $logo = $keepAdminLogo ? ($current['logo'] ?? null) : null;
-        if (! $keepAdminLogo && ! empty($m['branding']['logo']) && is_file($dir.'/'.$m['branding']['logo'])) {
-            $logo = 'logo.'.strtolower(pathinfo($m['branding']['logo'], PATHINFO_EXTENSION));
-            File::ensureDirectoryExists(storage_path('app/pack/branding'));
-            File::copy($dir.'/'.$m['branding']['logo'], storage_path('app/pack/branding/'.$logo));
+        $images = [];
+        foreach (['logo', 'favicon', 'signature'] as $key) {
+            $keepAdmin = ($current[$key.'_source'] ?? null) === 'admin';
+            $file = $keepAdmin ? ($current[$key] ?? null) : null;
+            if (! $keepAdmin && ! empty($m['branding'][$key]) && is_file($dir.'/'.$m['branding'][$key])) {
+                $file = $key.'.'.strtolower(pathinfo($m['branding'][$key], PATHINFO_EXTENSION));
+                File::ensureDirectoryExists(storage_path('app/pack/branding'));
+                File::copy($dir.'/'.$m['branding'][$key], storage_path('app/pack/branding/'.$file));
+            }
+            $images[$key] = $file;
+            $images[$key.'_source'] = $keepAdmin ? 'admin' : null;
         }
 
         $this->settings->set('pack', ['slug' => $m['slug'], 'version' => $m['version'] ?? '1', 'installed_at' => now()->toIso8601String()]);
@@ -235,17 +240,7 @@ class PackLoader
         $this->settings->set('locales', array_values($m['locales'] ?? ['el', 'en']));
         $this->settings->set('default_locale', $m['default_locale'] ?? ($m['locales'][0] ?? 'el'));
         $this->settings->set('timezone', $m['timezone'] ?? 'Europe/Athens');
-        $keepAdminFavicon = ($current['favicon_source'] ?? null) === 'admin';
-        $favicon = $keepAdminFavicon ? ($current['favicon'] ?? null) : null;
-        if (! $keepAdminFavicon && ! empty($m['branding']['favicon']) && is_file($dir.'/'.$m['branding']['favicon'])) {
-            $favicon = 'favicon.'.strtolower(pathinfo($m['branding']['favicon'], PATHINFO_EXTENSION));
-            File::ensureDirectoryExists(storage_path('app/pack/branding'));
-            File::copy($dir.'/'.$m['branding']['favicon'], storage_path('app/pack/branding/'.$favicon));
-        }
-
-        $this->settings->set('branding', array_filter([
-            'logo' => $logo, 'logo_source' => $keepAdminLogo ? 'admin' : null,
-            'favicon' => $favicon, 'favicon_source' => $keepAdminFavicon ? 'admin' : null,
+        $this->settings->set('branding', array_filter($images + [
             'colors' => $m['branding']['colors'] ?? [],
         ], fn ($v) => $v !== null));
         $this->settings->set('declaration', $m['declaration'] ?? null);

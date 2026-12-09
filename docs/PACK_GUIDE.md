@@ -65,6 +65,7 @@ title:
 | `locales`, `default_locale`, `timezone` | Languages your content is written in (listed first in the language switch, which also offers every language the interface is translated into); timezone for displaying times (stored in UTC) |
 | `branding.logo` | Path inside the pack |
 | `branding.favicon` | Browser-tab icon (ico, png or svg), optional; the logo is used if absent |
+| `branding.signature` | Signatory's signature drawn above the signature line on certificates (svg or png, transparent), optional. PDFs draw simple SVGs best: filled paths, a viewBox starting at `0 0`, no transforms; otherwise use a PNG. It is personal data: keep it only in a private pack, and prefer a simplified version, since every certificate carries a copy |
 | `branding.colors.primary`, `primary_dark`, `header`, `on_primary` | 6-digit hex colours |
 | `quiz.pass_threshold` | Pass mark in percent (initial value; editable in Settings) |
 | `kiosk.pin` | Initial kiosk PIN, quoted (`"2468"`). Change it in Settings |

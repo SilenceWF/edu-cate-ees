@@ -9,6 +9,7 @@ use App\Models\TrainingModule;
 use App\Services\Audit;
 use App\Services\Progress;
 use App\Services\Training;
+use App\Support\Signature;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -153,6 +154,7 @@ class PortalController extends Controller
         return Pdf::loadView('pdf.certificate', [
             'user' => $user, 'p' => $p, 'campaign' => Campaign::current(),
             'logo' => BrandController::logoDataUri(),
+            'signature' => app(Signature::class)->dataUri(),
         ])->setPaper('a4', 'landscape');
     }
 }

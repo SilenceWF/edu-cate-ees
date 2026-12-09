@@ -15,6 +15,7 @@ use App\Support\GraphToken;
 use App\Support\Logo;
 use App\Support\MailStatus;
 use App\Support\Settings;
+use App\Support\Signature;
 use App\Support\SystemCheck;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -24,7 +25,7 @@ use Throwable;
 
 class SettingsController extends Controller
 {
-    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, MailStatus $mail, EntraSync $entra)
+    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, Signature $signature, MailStatus $mail, EntraSync $entra)
     {
         return view('admin.settings', [
             'campaigns' => Campaign::orderByDesc('id')->get(),
@@ -32,6 +33,7 @@ class SettingsController extends Controller
             'system' => $system->report(),
             'logoUrl' => $logo->url(),
             'faviconUrl' => $favicon->url(),
+            'signatureUri' => $signature->dataUri(),
             'mail' => $mail,
             'entra' => $entra,
             'entraMissing' => GraphToken::missing(),
@@ -107,6 +109,28 @@ class SettingsController extends Controller
         Audit::log('settings.favicon_changed', null, ['file' => $request->file('favicon')->getClientOriginalName()]);
 
         return back()->with('status', __('admin.favicon.saved'));
+    }
+
+    public function signature(Request $request, Signature $signature)
+    {
+        $request->validate(['signature' => 'required|file|max:'.Signature::MAX_KB]);
+
+        try {
+            $signature->store($request->file('signature'));
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['signature' => $e->getMessage()]);
+        }
+        Audit::log('settings.signature_changed', null, ['file' => $request->file('signature')->getClientOriginalName()]);
+
+        return back()->with('status', __('admin.signature.saved'));
+    }
+
+    public function signatureRemove(Signature $signature)
+    {
+        $signature->remove();
+        Audit::log('settings.signature_removed');
+
+        return back()->with('status', __('admin.signature.removed'));
     }
 
     public function faviconRemove(Favicon $favicon)

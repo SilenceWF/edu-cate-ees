@@ -180,6 +180,24 @@
                 <form method="POST" action="{{ route('admin.settings.favicon.remove') }}" class="mt-3">@csrf @method('DELETE')<button class="btn-ghost btn-sm text-red-700">{!! icon_svg('trash-2', 'size-4') !!}{{ __('admin.favicon.remove') }}</button></form>
             @endif
         </div>
+
+        <div class="mt-6 border-t border-line pt-5" id="signature">
+            <h3 class="text-lg">{{ __('admin.signature.title') }}</h3>
+            <p class="mt-1 text-sm text-muted">{{ __('admin.signature.lead', ['name' => setting('company.signatory.name') ?: '—']) }}</p>
+            <div class="mt-3 flex min-h-20 items-center rounded-xl border border-line bg-white p-3">
+                @if ($signatureUri)<img src="{{ $signatureUri }}" alt="" class="max-h-20 max-w-full">@else<span class="text-sm text-muted">{{ __('admin.signature.none') }}</span>@endif
+            </div>
+            @error('signature')<p class="mt-3 rounded-xl bg-red-50 p-3 font-semibold text-red-900">{{ $message }}</p>@enderror
+            <form method="POST" action="{{ route('admin.settings.signature') }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap gap-3">
+                @csrf
+                <input type="file" name="signature" accept=".svg,.png,image/svg+xml,image/png" required class="field flex-1 py-2.5" aria-label="{{ __('admin.signature.title') }}">
+                <button class="btn-dark">{!! icon_svg('upload', 'size-5') !!}{{ __('admin.logo.upload') }}</button>
+            </form>
+            <p class="mt-2 text-sm text-muted">{{ __('admin.signature.hint') }}</p>
+            @if ($signatureUri)
+                <form method="POST" action="{{ route('admin.settings.signature.remove') }}" class="mt-3" onsubmit="return confirm(@js(__('admin.signature.confirm_remove')))">@csrf @method('DELETE')<button class="btn-ghost btn-sm text-red-700">{!! icon_svg('trash-2', 'size-4') !!}{{ __('admin.signature.remove') }}</button></form>
+            @endif
+        </div>
     </section>
 
     <section class="card">

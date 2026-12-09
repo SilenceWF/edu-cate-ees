@@ -204,6 +204,15 @@ return [
             'generic' => 'Sending through Microsoft 365 failed (HTTP :status). :detail',
         ],
     ],
+    'signature' => [
+        'title' => 'Signature on certificates',
+        'lead' => 'Shown above the signature line (:name) on PDF certificates. It is never published at a URL of the platform.',
+        'none' => 'No signature set',
+        'hint' => 'SVG (preferred) or PNG with a transparent background, up to 1 MB. Every certificate contains a copy of the image, so prefer a simplified version rather than the signature you use on documents.',
+        'remove' => 'Remove signature', 'confirm_remove' => 'Remove the signature from certificates?',
+        'saved' => 'Signature updated.', 'removed' => 'Signature removed.',
+        'bad_type' => 'Only SVG or PNG files are allowed.',
+    ],
     'favicon' => [
         'title' => 'Browser tab icon (favicon)',
         'lead' => 'The small icon in the browser tab. If none is set, the logo is used. ICO, PNG or SVG, square, up to 512 KB.',

@@ -7,7 +7,10 @@ use App\Models\Policy;
 use App\Models\QuizAttempt;
 use App\Models\QuizQuestion;
 use App\Services\Progress;
+use App\Support\Logo;
 use App\Support\Settings;
+use App\Support\Signature;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class EmployeeJourneyTest extends TestCase
@@ -182,5 +185,28 @@ class EmployeeJourneyTest extends TestCase
 
         $pdf = $this->actingAs($user)->get('/certificate')->getContent();
         $this->assertSame(1, preg_match_all('#/Type\s*/Page[^s]#', $pdf), 'certificate must be exactly one page');
+    }
+
+    public function test_certificate_with_a_signature_image_stays_on_one_page(): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80"><g transform="rotate(-3 150 40)"><path d="M10 60 C 60 0, 90 0, 120 50 S 200 70, 290 20" fill="none" stroke="#0F172A" stroke-width="4"/></g></svg>';
+        File::ensureDirectoryExists(Logo::dir());
+        file_put_contents(Logo::dir().'/signature-test.svg', $svg);
+        $settings = app(Settings::class);
+        $settings->set('branding', array_merge((array) $settings->get('branding'), ['signature' => 'signature-test.svg']));
+        $settings->flush();
+
+        $user = $this->employee();
+        $this->signPolicies($user);
+        $this->completeModules($user);
+        $this->takeQuiz($user, 8);
+
+        $html = view('pdf.certificate', ['user' => $user, 'p' => Progress::forUser($user), 'campaign' => Campaign::current(),
+            'logo' => null, 'signature' => app(Signature::class)->dataUri()])->render();
+        $this->assertStringContainsString('class="sig"><img src="data:image/svg+xml;base64,', $html);
+
+        $pdf = $this->actingAs($user)->get('/certificate')->getContent();
+        $this->assertSame(1, preg_match_all('#/Type\s*/Page[^s]#', $pdf), 'certificate must be exactly one page');
+        File::delete(Logo::dir().'/signature-test.svg');
     }
 }
