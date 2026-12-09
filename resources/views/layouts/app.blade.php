@@ -41,6 +41,12 @@
     </header>
 
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        @if (auth()->user()?->hasRole('admin') && ($pendingMigrations = app(\App\Support\PendingMigrations::class)->list()))
+            <div class="mb-6 flex items-start gap-3 rounded-2xl bg-red-50 p-4 font-semibold text-red-900" role="alert">
+                {!! icon_svg('circle-alert', 'size-6 shrink-0') !!}
+                <span>{{ __('admin.system.migrations_banner', ['count' => count($pendingMigrations)]) }} <code class="font-mono">php artisan migrate --force</code></span>
+            </div>
+        @endif
         @include('partials.flash')
         @yield('content')
     </main>

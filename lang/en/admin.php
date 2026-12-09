@@ -223,6 +223,8 @@ return [
         'bad_type' => 'Only ICO, PNG or SVG files are allowed.',
     ],
     'system' => [
+        'migrations' => 'Database up to date', 'migrations_pending' => ':count database updates pending (:names). Run php artisan migrate --force.',
+        'migrations_banner' => 'The database is not up to date (:count pending changes), so some pages may not work. In the application folder run:',
         'title' => 'System check',
         'lead' => 'What the platform needs from the server. Red lines must be fixed; amber ones are optional.',
         'storage' => 'Storage is writable',

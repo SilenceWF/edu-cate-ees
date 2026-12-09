@@ -54,6 +54,9 @@ class SystemCheck
         $rows[] = ['key' => 'db', 'label' => __('admin.system.database'), 'ok' => true, 'detail' => $driver === 'sqlite'
             ? 'SQLite · '.$db->getConfig('database')
             : strtoupper($driver).' · '.$db->getConfig('host').' / '.$db->getConfig('database')];
+        $pending = app(PendingMigrations::class)->list();
+        $rows[] = ['key' => 'migrations', 'label' => __('admin.system.migrations'), 'ok' => $pending === [],
+            'detail' => $pending ? __('admin.system.migrations_pending', ['count' => count($pending), 'names' => implode(', ', $pending)]) : ''];
         $mail = app(MailStatus::class);
         $rows[] = ['key' => 'mail', 'label' => __('admin.system.mail'), 'ok' => $mail->canSend(), 'optional' => true,
             'detail' => $mail->configured()

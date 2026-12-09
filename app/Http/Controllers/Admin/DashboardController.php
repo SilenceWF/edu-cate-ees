@@ -53,7 +53,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'campaign' => $campaign,
             'canSendMail' => app(MailStatus::class)->canSend(),
-            'entraPending' => EntraCandidate::pending()->count(),
+            'entraPending' => EntraCandidate::pendingCount(),
             'campaigns' => Campaign::orderByDesc('id')->get(),
             'kpis' => $kpis,
             'groups' => $groups,

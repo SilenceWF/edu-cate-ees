@@ -134,7 +134,7 @@
                 @if ($entra->enabled())
                     <form method="POST" action="{{ route('admin.settings.entra.run') }}">@csrf<button class="btn-dark btn-sm">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.entra.run_now') }}</button></form>
                 @endif
-                <a href="{{ route('admin.entra.pending') }}" class="btn-ghost btn-sm">{!! icon_svg('user-plus', 'size-4') !!}{{ __('admin.entra.pending_title') }} ({{ \App\Models\EntraCandidate::pending()->count() }})</a>
+                <a href="{{ route('admin.entra.pending') }}" class="btn-ghost btn-sm">{!! icon_svg('user-plus', 'size-4') !!}{{ __('admin.entra.pending_title') }} ({{ \App\Models\EntraCandidate::pendingCount() }})</a>
             </div>
             <p class="mt-3 text-sm text-muted">{{ __('admin.entra.schedule_hint') }}</p>
         @endunless
