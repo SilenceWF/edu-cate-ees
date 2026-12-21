@@ -137,6 +137,18 @@ class KioskController extends Controller
         ]);
     }
 
+    /** The worker's language for this kiosk session (back to the default for the next person). */
+    public function language(Request $request)
+    {
+        abort_unless($request->session()->get('kiosk.active'), 403);
+        $locale = (string) $request->input('locale');
+        if (in_array($locale, ui_locales(), true)) {
+            $request->session()->put('kiosk.locale', $locale);
+        }
+
+        return redirect()->route('kiosk.index');
+    }
+
     public function exit(Request $request)
     {
         $this->supervisor($request);

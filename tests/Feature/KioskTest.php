@@ -111,4 +111,46 @@ class KioskTest extends TestCase
         $this->get('/kiosk-codes')->assertRedirect('/kiosk');
         $this->assertFalse(AuditLog::where('action', 'kiosk.codes_printed')->exists());
     }
+
+    public function test_worker_can_pick_vietnamese_without_changing_the_supervisors_language(): void
+    {
+        $track = Progress::forUser($this->worker)['track'];
+        $module = $track->modules->first();
+        $slides = $module->slides;
+        $greekSecond = loc($slides[1]['title'] ?? '', 'el');
+        $slides[0]['title'] = ['el' => 'Κανόνας', 'en' => 'Rule', 'vi' => 'Quy tắc'];
+        $slides[0]['bullets'] = [['el' => 'Όχι USB.', 'vi' => 'Không dùng USB.']];
+        $module->update(['slides' => $slides]);
+        QuizQuestion::where('track_id', $track->id)->get()->each(fn ($q) => $q->update([
+            'question_text' => ['el' => 'Ερώτηση;', 'vi' => 'Câu hỏi?'],
+            'options' => collect($q->options)->map(fn ($o, $k) => ['el' => 'Επιλογή '.$k, 'vi' => 'Lựa chọn '.$k])->all(),
+        ]));
+
+        $this->unlocked();
+        $this->get('/kiosk')->assertOk()->assertSee('Tiếng Việt')->assertSee(__('ui.kiosk.pick_title', [], 'el'));
+
+        $this->post('/kiosk/language', ['locale' => 'vi'])->assertRedirect('/kiosk');
+        $this->get('/kiosk')->assertOk()->assertSee('Tìm tên của bạn')->assertSee('<html lang="vi">', false);
+
+        $content = $this->postJson('/kiosk/verify', ['user_id' => $this->worker->id, 'code' => $this->worker->employee_code])->assertOk()->json();
+        $this->assertSame('Quy tắc', $content['slides'][0]['title']);
+        $this->assertSame(['Không dùng USB.'], $content['slides'][0]['bullets']);
+        if ($greekSecond !== '') {
+            $this->assertSame($greekSecond, $content['slides'][1]['title']); // not translated: falls back to Greek
+        }
+        $this->assertSame('Câu hỏi?', $content['questions'][0]['text']);
+        $this->assertStringStartsWith('Lựa chọn', reset($content['questions'][0]['options']));
+
+        $this->assertNotSame('vi', $this->supervisor->fresh()->locale);
+        $this->post('/kiosk/exit', ['pin' => '2468'])->assertRedirect('/');
+        $this->assertNull(session('kiosk.locale'));
+        $this->get('/')->assertOk()->assertDontSee('<html lang="vi">', false);
+    }
+
+    public function test_unknown_kiosk_language_is_ignored(): void
+    {
+        $this->unlocked();
+        $this->post('/kiosk/language', ['locale' => 'xx'])->assertRedirect('/kiosk');
+        $this->assertNull(session('kiosk.locale'));
+    }
 }

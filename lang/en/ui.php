@@ -142,6 +142,7 @@ return [
         'too_many' => 'Too many wrong attempts. Try again in :minutes minutes.',
         'wrong_code' => 'That employee code is not correct.',
         'step' => 'Step :n',
+        'language' => 'Language',
         'pick_title' => 'Find your name',
         'all_departments' => 'All departments',
         'search' => 'Search by name…',

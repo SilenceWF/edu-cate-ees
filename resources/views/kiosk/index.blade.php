@@ -1,7 +1,7 @@
 @extends('layouts.kiosk', ['title' => __('ui.nav.kiosk')])
 
 @section('content')
-<div x-data="kiosk(@js(['workers' => $workers, 'departments' => $departments, 'urls' => ['verify' => route('kiosk.verify'), 'questions' => route('kiosk.questions'), 'submit' => route('kiosk.submit')], 't' => __('ui.kiosk.js')]))"
+<div x-data="kiosk(@js(['workers' => $workers, 'departments' => $departments, 'urls' => ['verify' => route('kiosk.verify'), 'questions' => route('kiosk.questions'), 'submit' => route('kiosk.submit')], 't' => __('ui.kiosk.js'), 'locale' => app()->getLocale(), 'defaultLocale' => setting('default_locale', config('app.locale'))]))"
      class="flex min-h-screen flex-col">
 
     <header class="flex items-center justify-between bg-header px-5 py-4 text-white sm:px-8">
@@ -13,10 +13,21 @@
         </div>
     </header>
 
+    <form method="POST" action="{{ route('kiosk.language') }}" x-ref="defaultLanguage" class="hidden">@csrf<input type="hidden" name="locale" value="{{ setting('default_locale', config('app.locale')) }}"></form>
+
     <main class="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-8 sm:px-8 sm:py-12">
 
         {{-- 1. Who are you? --}}
         <section x-show="screen === 'pick'">
+            @if (count(ui_locales()) > 1)
+                <form method="POST" action="{{ route('kiosk.language') }}" class="mb-8 flex flex-wrap items-center gap-2" aria-label="{{ __('ui.kiosk.language') }}">
+                    @csrf
+                    <span class="mr-1 text-muted">{!! icon_svg('languages', 'size-7') !!}</span>
+                    @foreach (ui_locales() as $l)
+                        <button name="locale" value="{{ $l }}" lang="{{ $l }}" @class(['chip !px-5 !py-3 !text-lg border-2', 'bg-header text-white border-header' => app()->getLocale() === $l, 'bg-white border-line' => app()->getLocale() !== $l])>{{ locale_name($l) }}</button>
+                    @endforeach
+                </form>
+            @endif
             <p class="eyebrow">{{ __('ui.kiosk.step', ['n' => 1]) }}</p>
             <h1 class="mt-2 text-4xl sm:text-6xl">{{ __('ui.kiosk.pick_title') }}</h1>
             <div class="mt-6 flex flex-wrap gap-2" x-show="departments.length > 1">
@@ -54,7 +65,7 @@
                             :class="k === '✓' ? 'bg-brand text-on-brand' : 'bg-white border-2 border-line'" x-text="k"></button>
                 </template>
             </div>
-            <button type="button" class="mt-6 font-bold text-muted" @click="reset()">{{ __('ui.kiosk.not_me') }}</button>
+            <button type="button" class="mt-6 font-bold text-muted" @click="reset(true)">{{ __('ui.kiosk.not_me') }}</button>
         </section>
 
         {{-- 3. Policies (only for tracks that require them) --}}

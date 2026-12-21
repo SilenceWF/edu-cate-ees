@@ -137,8 +137,13 @@ export default (config) => ({
         }, 1000);
     },
 
-    reset() {
+    /** Back to "find your name". The next person starts in the default language unless keepLanguage. */
+    reset(keepLanguage = false) {
         clearInterval(this.timer);
+        if (!keepLanguage && config.locale !== config.defaultLocale && this.$refs.defaultLanguage) {
+            this.$refs.defaultLanguage.submit();
+            return;
+        }
         Object.assign(this, {
             screen: 'pick', worker: null, code: '', error: '', search: '', declared: false,
             slide: 0, q: 0, answers: {}, result: null, busy: false,

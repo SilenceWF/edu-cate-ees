@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/questions', [KioskController::class, 'questions'])->name('questions');
         Route::post('/submit', [KioskController::class, 'submit'])->name('submit');
         Route::post('/exit', [KioskController::class, 'exit'])->name('exit');
+        Route::post('/language', [KioskController::class, 'language'])->name('language');
     });
 
     // Administration. hr_auditor can read everything and maintain the roster; the rest is admin only.

@@ -47,6 +47,17 @@ if (! function_exists('ui_locales')) {
     }
 }
 
+if (! function_exists('locale_name')) {
+    /** A language's own name, for language switches (e.g. vi → Tiếng Việt). */
+    function locale_name(string $locale): string
+    {
+        return [
+            'el' => 'Ελληνικά', 'en' => 'English', 'vi' => 'Tiếng Việt', 'bg' => 'Български', 'ro' => 'Română',
+            'sq' => 'Shqip', 'uk' => 'Українська', 'ru' => 'Русский', 'ar' => 'العربية', 'de' => 'Deutsch',
+        ][$locale] ?? strtoupper($locale);
+    }
+}
+
 if (! function_exists('local_dt')) {
     /** Format a UTC timestamp in the company's timezone. */
     function local_dt(mixed $value, string $format = 'd/m/Y H:i'): string
