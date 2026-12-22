@@ -178,15 +178,14 @@
                 </div>
             </div>
             <p class="text-sm text-muted">{{ __('admin.hub.secret_hint') }}</p>
-            <button class="btn-dark btn-sm">{{ __('ui.action.save') }}</button>
-        </form>
-        @if ($hub['has_secret'] && $hub['url'])
-            <div class="mt-4 flex flex-wrap gap-3 border-t border-line pt-4">
-                <form method="POST" action="{{ route('admin.settings.hub.test') }}">@csrf<button class="btn-ghost btn-sm">{!! icon_svg('flask-conical', 'size-4') !!}{{ __('admin.hub.test') }}</button></form>
-                @if ($hub['enabled'])<form method="POST" action="{{ route('admin.settings.hub.sync') }}">@csrf<button class="btn-dark btn-sm">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.hub.sync_now') }}</button></form>@endif
+            {{-- One form: testing or sending saves what is typed first, so a secret just pasted is the one used. --}}
+            <div class="flex flex-wrap gap-3 border-t border-line pt-4">
+                <button class="btn-dark btn-sm">{{ __('ui.action.save') }}</button>
+                <button class="btn-ghost btn-sm" name="then" value="test">{!! icon_svg('flask-conical', 'size-4') !!}{{ __('admin.hub.test') }}</button>
+                <button class="btn-ghost btn-sm" name="then" value="sync">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.hub.sync_now') }}</button>
             </div>
-            <p class="mt-3 text-sm text-muted">{{ __('admin.hub.schedule_hint') }}</p>
-        @endif
+        </form>
+        <p class="mt-3 text-sm text-muted">{{ __('admin.hub.schedule_hint') }}</p>
     </section>
 
     <section class="card">

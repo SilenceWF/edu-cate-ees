@@ -211,8 +211,7 @@ class HubLinkTest extends TestCase
         $hr = $this->person('hr@helios-foods.example');
 
         $this->actingAs($hr)->put('/admin/settings/hub', ['url' => 'https://hub.example.test'])->assertForbidden();
-        $this->actingAs($hr)->post('/admin/settings/hub/sync')->assertForbidden();
-        $this->actingAs($this->employee())->post('/admin/settings/hub/test')->assertForbidden();
+        $this->actingAs($this->employee())->put('/admin/settings/hub', ['then' => 'test'])->assertForbidden();
     }
 
     public function test_send_now_and_test_buttons(): void
@@ -220,9 +219,23 @@ class HubLinkTest extends TestCase
         $this->connect();
         $this->hubAnswers();
 
-        $this->actingAs($this->admin())->post('/admin/settings/hub/test')->assertSessionHas('status');
-        $this->actingAs($this->admin())->post('/admin/settings/hub/sync')->assertSessionHas('status');
+        $form = ['enabled' => '1', 'url' => 'https://hub.example.test', 'app' => 'training', 'secret' => ''];
+        $this->actingAs($this->admin())->put('/admin/settings/hub', $form + ['then' => 'test'])->assertSessionHas('status', __('admin.hub.test_ok'));
+        $this->actingAs($this->admin())->put('/admin/settings/hub', $form + ['then' => 'sync'])->assertSessionHas('status');
         $this->assertNotNull(AuditLog::where('action', 'hub.synced')->first());
+    }
+
+    public function test_testing_uses_the_secret_just_typed_not_the_one_saved_before(): void
+    {
+        $this->connect();
+        $this->hubAnswers();
+        $new = 'hub_'.str_repeat('n', 48);
+
+        $this->actingAs($this->admin())->put('/admin/settings/hub', ['enabled' => '1', 'url' => 'https://hub.example.test', 'app' => 'dryfo-training', 'secret' => $new, 'then' => 'test'])
+            ->assertSessionHas('status');
+
+        Http::assertSent(fn ($request) => $request->hasHeader('X-Hub-App', 'dryfo-training')
+            && $request->header('X-Hub-Signature')[0] === 'sha256='.hash_hmac('sha256', $request->header('X-Hub-Timestamp')[0]."\n".$request->body(), $new));
     }
 
     public function test_the_command_and_schedule(): void

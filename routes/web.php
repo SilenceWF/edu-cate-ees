@@ -117,9 +117,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/settings/favicon', [Admin\SettingsController::class, 'favicon'])->name('settings.favicon');
             Route::delete('/settings/favicon', [Admin\SettingsController::class, 'faviconRemove'])->name('settings.favicon.remove');
             Route::put('/settings/entra', [Admin\EntraController::class, 'settings'])->name('settings.entra');
-            Route::put('/settings/hub', [Admin\HubController::class, 'save'])->name('settings.hub');
-            Route::post('/settings/hub/test', [Admin\HubController::class, 'test'])->middleware('throttle:10,1')->name('settings.hub.test');
-            Route::post('/settings/hub/sync', [Admin\HubController::class, 'sync'])->middleware('throttle:10,1')->name('settings.hub.sync');
+            Route::put('/settings/hub', [Admin\HubController::class, 'save'])->middleware('throttle:20,1')->name('settings.hub');
             Route::post('/settings/entra/run', [Admin\EntraController::class, 'run'])->name('settings.entra.run');
             Route::post('/settings/pack', [Admin\SettingsController::class, 'packUpload'])->name('settings.pack');
             Route::get('/settings/pack/export', [Admin\SettingsController::class, 'packExport'])->name('settings.pack.export');

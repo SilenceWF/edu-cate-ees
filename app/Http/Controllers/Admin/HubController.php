@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 /** The connection to the company's Hub (Admin → Settings). */
 class HubController extends Controller
 {
+    /** Saves what is typed; "test" and "send now" (`then`) then use exactly that. */
     public function save(Request $request, HubLink $hub)
     {
         $data = $request->validate([
@@ -29,17 +30,21 @@ class HubController extends Controller
             'after' => ['enabled' => $after['enabled'], 'url' => $after['url'], 'app' => $after['app'], 'secret_changed' => filled($data['secret'] ?? null)],
         ]);
 
-        return back()->with('status', __('admin.hub.saved'));
+        return match ($request->input('then')) {
+            'test' => $this->test($hub),
+            'sync' => $this->send($hub),
+            default => back()->with('status', __('admin.hub.saved')),
+        };
     }
 
-    public function test(HubLink $hub)
+    private function test(HubLink $hub)
     {
         $result = $hub->test();
 
         return $result['ok'] ? back()->with('status', __('admin.hub.test_ok')) : back()->withErrors(['hub' => $result['message']]);
     }
 
-    public function sync(HubLink $hub)
+    private function send(HubLink $hub)
     {
         if (! $hub->enabled()) {
             return back()->withErrors(['hub' => __('admin.hub.enable_first')]);

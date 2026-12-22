@@ -12,8 +12,11 @@ after the last confirmation), and no record of it afterwards.
 ## Set it up
 
 1. In the Hub: *Administration → Settings → Connected apps*, name it `Training`, **Connect**, and copy the secret (shown once).
-2. Here: **Admin → Settings → Hub alerts**: the Hub's address, the id `training`, the secret; tick **Send alerts**, save.
-3. **Test the connection**, then **Send now**.
+2. Here: **Admin → Settings → Hub alerts**: the Hub's address, the same short id as in the Hub, the secret; tick **Send alerts**.
+3. **Save and test**, then **Save and send now**. Both save what is typed before using it.
+
+Refused? The connection's card in the Hub says why (wrong secret, switched off, clocks apart, unknown id). If it says nothing at all, the address
+points to a different Hub or copy of it.
 
 After that:
 
