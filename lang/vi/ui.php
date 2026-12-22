@@ -5,6 +5,7 @@
 // are not translated: missing keys fall back to English (APP_FALLBACK_LOCALE).
 
 return [
+    'hub' => ['alert_title' => 'Bạn còn khóa đào tạo nhận thức an ninh chưa hoàn thành'],
     'nav' => [
         'my_training' => 'Khóa đào tạo của tôi',
         'admin' => 'Quản trị',

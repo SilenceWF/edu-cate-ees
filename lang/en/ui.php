@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'hub' => ['alert_title' => 'Security awareness training is due'],
     'nav' => [
         'my_training' => 'My training',
         'toolkit' => 'ISMS Toolkit',

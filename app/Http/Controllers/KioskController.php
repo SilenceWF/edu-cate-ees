@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Track;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\HubLink;
 use App\Services\Progress;
 use App\Services\Training;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -129,6 +130,8 @@ class KioskController extends Controller
             Audit::log('kiosk.signed_off', $worker, ['attempt_id' => $attempt->id], $supervisor);
             $request->session()->forget('kiosk.worker_id');
         }
+
+        app(HubLink::class)->refreshLater($worker);
 
         return response()->json([
             'passed' => $attempt->passed, 'percentage' => (int) round($attempt->percentage),

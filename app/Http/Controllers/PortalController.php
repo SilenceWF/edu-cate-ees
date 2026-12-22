@@ -7,6 +7,7 @@ use App\Models\Policy;
 use App\Models\QuizAttempt;
 use App\Models\TrainingModule;
 use App\Services\Audit;
+use App\Services\HubLink;
 use App\Services\Progress;
 use App\Services\Training;
 use App\Support\Signature;
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
 /** The employee's own three-step journey: policies → modules → quiz → certificate. */
 class PortalController extends Controller
 {
-    public function __construct(private Training $training) {}
+    public function __construct(private Training $training, private HubLink $hub) {}
 
     public function home(Request $request)
     {
@@ -53,6 +54,7 @@ class PortalController extends Controller
         }
 
         $this->training->signPolicies($request->user(), $required);
+        $this->hub->refreshLater($request->user());
 
         return redirect()->route('home')->with('status', __('ui.policies.signed'));
     }
@@ -92,6 +94,7 @@ class PortalController extends Controller
         abort_unless($p['modules']->contains('id', $module->id), 404);
 
         $this->training->completeModule($request->user(), $module);
+        $this->hub->refreshLater($request->user());
 
         $done = array_merge($p['completed_module_ids'], [$module->id]);
         $next = $p['modules']->first(fn ($m) => ! in_array($m->id, $done));
@@ -123,6 +126,7 @@ class PortalController extends Controller
         }
 
         $attempt = $this->training->gradeQuiz($request->user(), $p['track'], $state['ids'], (array) $request->input('answers', []), $state['started_at']);
+        $this->hub->refreshLater($request->user());
 
         return redirect()->route('quiz.result', $attempt);
     }

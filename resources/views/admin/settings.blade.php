@@ -140,6 +140,55 @@
         @endunless
     </section>
 
+    <section class="card" id="hub">
+        <h2 class="flex items-center gap-3 text-2xl">{!! icon_svg('bell-ring', 'size-6') !!}{{ __('admin.hub.title') }}</h2>
+        <p class="mt-2 text-muted">{{ __('admin.hub.lead') }}</p>
+        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt class="font-bold">{{ __('admin.mail.status') }}</dt>
+            <dd>@if ($hub['enabled'])<span class="chip bg-emerald-100 text-emerald-800 !text-xs">{{ __('admin.mail.on') }}</span>@else<span class="chip bg-slate-100 text-slate-700 !text-xs">{{ __('admin.mail.off') }}</span>@endif</dd>
+            <dt class="font-bold">{{ __('admin.hub.last') }}</dt>
+            <dd>
+                @if ($hub['last'])
+                    {{ local_dt($hub['last']['at'] ?? null) }}
+                    @if (empty($hub['last']['ok']))<span class="block font-semibold text-red-800">{{ $hub['last']['message'] ?? '' }}</span>
+                    @elseif (isset($hub['last']['counts']['matched']))<span class="block text-muted">{{ __('admin.hub.summary', ['matched' => $hub['last']['counts']['matched'], 'unknown' => $hub['last']['counts']['unknown'] ?? 0]) }}</span>@endif
+                @else{{ __('admin.hub.never') }}@endif
+            </dd>
+        </dl>
+        @error('hub')<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900" role="alert">{{ $message }}</p>@enderror
+        <form method="POST" action="{{ route('admin.settings.hub') }}" class="mt-4 space-y-3">
+            @csrf @method('PUT')
+            <label class="flex items-center gap-3 font-bold"><input type="checkbox" name="enabled" value="1" class="size-6 accent-[var(--brand)]" @checked($hub['enabled'])>{{ __('admin.hub.enabled') }}</label>
+            <div>
+                <label class="label" for="hub-url">{{ __('admin.hub.url') }}</label>
+                <input class="field" id="hub-url" name="url" type="url" maxlength="300" value="{{ old('url', $hub['url']) }}" placeholder="https://hub.company.local" autocomplete="off">
+                @error('url')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+                <p class="mt-1 text-sm text-muted">{{ __('admin.hub.url_hint') }}</p>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="hub-app">{{ __('admin.hub.app') }}</label>
+                    <input class="field font-mono" id="hub-app" name="app" maxlength="40" value="{{ old('app', $hub['app']) }}" autocomplete="off">
+                    @error('app')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="label" for="hub-secret">{{ __('admin.hub.secret') }}</label>
+                    <input class="field font-mono" id="hub-secret" name="secret" type="password" maxlength="200" autocomplete="new-password" placeholder="{{ $hub['has_secret'] ? '••••••••' : 'hub_…' }}">
+                    @error('secret')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+                </div>
+            </div>
+            <p class="text-sm text-muted">{{ __('admin.hub.secret_hint') }}</p>
+            <button class="btn-dark btn-sm">{{ __('ui.action.save') }}</button>
+        </form>
+        @if ($hub['has_secret'] && $hub['url'])
+            <div class="mt-4 flex flex-wrap gap-3 border-t border-line pt-4">
+                <form method="POST" action="{{ route('admin.settings.hub.test') }}">@csrf<button class="btn-ghost btn-sm">{!! icon_svg('flask-conical', 'size-4') !!}{{ __('admin.hub.test') }}</button></form>
+                @if ($hub['enabled'])<form method="POST" action="{{ route('admin.settings.hub.sync') }}">@csrf<button class="btn-dark btn-sm">{!! icon_svg('refresh-cw', 'size-4') !!}{{ __('admin.hub.sync_now') }}</button></form>@endif
+            </div>
+            <p class="mt-3 text-sm text-muted">{{ __('admin.hub.schedule_hint') }}</p>
+        @endif
+    </section>
+
     <section class="card">
         <h2 class="flex items-center gap-3 text-2xl">{!! icon_svg('image', 'size-6') !!}{{ __('admin.logo.title') }}</h2>
         <p class="mt-2 text-muted">{{ __('admin.logo.lead') }}</p>

@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 // Nightly Microsoft 365 roster sync (does nothing until it is switched on in Admin → Settings).
 // Needs `php artisan schedule:run` every minute (cron / Task Scheduler), or schedule `entra:sync` directly.
 Schedule::command('entra:sync')->dailyAt('02:15')->withoutOverlapping();
+
+// Tell the company Hub who has training left to do (does nothing until it is switched on in Admin → Settings).
+Schedule::command('hub:sync')->hourly()->withoutOverlapping();

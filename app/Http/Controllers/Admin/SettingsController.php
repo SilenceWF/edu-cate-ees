@@ -10,6 +10,7 @@ use App\Packs\PackExporter;
 use App\Packs\PackLoader;
 use App\Services\Audit;
 use App\Services\EntraSync;
+use App\Services\HubLink;
 use App\Support\Favicon;
 use App\Support\GraphToken;
 use App\Support\Logo;
@@ -25,7 +26,7 @@ use Throwable;
 
 class SettingsController extends Controller
 {
-    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, Signature $signature, MailStatus $mail, EntraSync $entra)
+    public function index(SystemCheck $system, Logo $logo, Favicon $favicon, Signature $signature, MailStatus $mail, EntraSync $entra, HubLink $hub)
     {
         return view('admin.settings', [
             'campaigns' => Campaign::orderByDesc('id')->get(),
@@ -37,6 +38,7 @@ class SettingsController extends Controller
             'mail' => $mail,
             'entra' => $entra,
             'entraMissing' => GraphToken::missing(),
+            'hub' => $hub->config(),
         ]);
     }
 

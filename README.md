@@ -20,6 +20,7 @@ Everything company-specific (name, logo, colours, policies, modules, questions, 
 - **In-browser content editor** for policies, modules, questions and the toolkit, with export back to a pack.
 - **ISMS Toolkit.** Procedures, forms and guides (with when to use them, who fills them in, a worked example and related documents) for supervisors, HR, admins and anyone granted access. People download a fresh dated copy of each template and submit completed forms to the security officer, with the file attached by email when server sending is on. Every download and submission is audited.
 - **Microsoft Entra ID (Azure AD) single sign-on**, plus optional email and password sign-in, and a nightly **directory sync** (new people to an approval list, leavers deactivated).
+- **Alerts in your intranet Hub** (optional): people with training left are reminded in [mon-o-lith](https://github.com/SilenceWF/mon-o-lith), and the reminder goes away when they finish. Only an email address, a title, the end of the cycle and a link are sent. See [docs/HUB.md](docs/HUB.md).
 - **Greek, English and Vietnamese** interface; packs can provide content in any of them (`locales` in `pack.yaml`). The kiosk lets each worker pick their language, and the next person starts in the default one.
 - **Intranet-ready.** No CDNs, with all fonts, icons and scripts bundled. Runs on SQLite or MySQL 8.
 - **Tamper-evident audit log.** Each entry is hash-chained to the previous one, and database triggers block updates and deletes.
