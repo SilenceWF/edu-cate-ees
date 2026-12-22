@@ -65,6 +65,10 @@ docker compose up -d --build
 docker compose exec app php artisan pack:install packs/<φάκελος-εταιρείας>
 ```
 
+### Με nginx
+
+Το nginx δέχεται εξ ορισμού αρχεία έως 1 MB, λίγο για πακέτο με έγγραφα («413 Request Entity Too Large»). Στο `server { … }` του site προσθέστε `client_max_body_size 64m;` και τρέξτε `sudo nginx -t && sudo systemctl reload nginx`. Στο PHP-FPM ορίστε `upload_max_filesize = 50M` και `post_max_size = 55M` (π.χ. `/etc/php/8.3/fpm/conf.d/99-edu-cate-ees.ini`) και κάντε reload το `php8.3-fpm`. Εναλλακτικά, εγκατάσταση από τον server: `sudo -u www-data php artisan pack:install <αρχείο.zip>`.
+
 ## Εισαγωγή του Excel με το προσωπικό
 
 **Διαχείριση → Εισαγωγή Excel.** Μορφή: Α = ομάδα εκπαίδευσης, Β = τμήμα (με το χρώμα του οργανογράμματος ως φόντο κελιού), Γ = ονοματεπώνυμο, Δ = τύπος εκπαίδευσης (π.χ. «Βασική» → πρόγραμμα παραγωγής/αποθήκης, «Διαχειριστών» → Πληροφορική), Ε = email (προαιρετικό). Πρώτα βλέπετε τις αλλαγές και μετά επιβεβαιώνετε.

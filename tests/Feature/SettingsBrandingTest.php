@@ -239,4 +239,13 @@ class SettingsBrandingTest extends TestCase
         $this->assertNotNull(app(Signature::class)->dataUri());
         File::deleteDirectory($dir);
     }
+
+    public function test_system_check_shows_the_upload_limit(): void
+    {
+        $mb = SystemCheck::uploadLimitMb();
+        $this->assertGreaterThan(0, $mb);
+        $this->actingAs($this->admin)->get('/admin/settings')->assertOk()
+            ->assertSee(__('admin.system.upload', ['mb' => $mb]))
+            ->assertSee('php artisan pack:install');
+    }
 }

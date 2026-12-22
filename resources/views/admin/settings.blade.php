@@ -203,6 +203,7 @@
     <section class="card">
         <h2 class="flex items-center gap-3 text-2xl">{!! icon_svg('package', 'size-6') !!}{{ __('admin.settings.pack') }}</h2>
         <p class="mt-2 text-muted">{{ __('admin.settings.pack_lead') }}</p>
+        <p class="mt-2 text-sm text-muted">{{ __('admin.settings.pack_limit', ['mb' => \App\Support\SystemCheck::uploadLimitMb()]) }} <code class="font-mono">php artisan pack:install &lt;zip&gt;</code></p>
         <p class="mt-3 text-sm font-bold">{{ setting('pack.slug') }} · v{{ setting('pack.version') }} · {{ local_dt(setting('pack.installed_at')) }}</p>
         <form method="POST" action="{{ route('admin.settings.pack') }}" enctype="multipart/form-data" class="mt-4 flex flex-wrap gap-3">
             @csrf

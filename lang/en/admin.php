@@ -223,6 +223,8 @@ return [
         'bad_type' => 'Only ICO, PNG or SVG files are allowed.',
     ],
     'system' => [
+        'upload' => 'Largest upload: :mb MB (PHP)', 'upload_proxy' => 'If the web server (e.g. nginx) answers «413 Request Entity Too Large», raise its limit too (client_max_body_size 64m).',
+        'upload_low' => 'Low for packs with documents. In php.ini: upload_max_filesize = 50M and post_max_size = 55M; in nginx: client_max_body_size 64m.',
         'migrations' => 'Database up to date', 'migrations_pending' => ':count database updates pending (:names). Run php artisan migrate --force.',
         'migrations_banner' => 'The database is not up to date (:count pending changes), so some pages may not work. In the application folder run:',
         'title' => 'System check',
@@ -249,6 +251,7 @@ return [
         'new_pin' => 'New PIN', 'repeat_pin' => 'Repeat', 'pin_format' => 'The PIN must be 4 to 8 digits.', 'pin_saved' => 'PIN changed.',
         'threshold' => 'Pass mark', 'saved' => 'Saved.',
         'pack' => 'Company pack',
+        'pack_limit' => 'Up to :mb MB (and whatever the web server allows). For a larger pack, on the server run:',
         'pack_lead' => 'Upload a new version (.zip) to update content and branding. Employee progress is not affected.',
         'pack_upload' => 'Upload', 'pack_export' => 'Export current content as a pack',
         'integrity' => 'Audit log integrity',

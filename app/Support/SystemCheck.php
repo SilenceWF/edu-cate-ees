@@ -50,6 +50,9 @@ class SystemCheck
                 'detail' => $this->loaded($ext) ? '' : __('admin.system.needed_for.'.(self::EXTENSIONS[$ext] ?? 'core'))];
         }
         $rows[] = ['key' => 'php', 'label' => 'PHP '.PHP_VERSION, 'ok' => version_compare(PHP_VERSION, '8.3.0', '>='), 'detail' => ''];
+        $mb = self::uploadLimitMb();
+        $rows[] = ['key' => 'upload', 'label' => __('admin.system.upload', ['mb' => $mb]), 'ok' => $mb >= 20, 'optional' => true,
+            'detail' => $mb >= 20 ? __('admin.system.upload_proxy') : __('admin.system.upload_low')];
         $rows[] = ['key' => 'storage', 'label' => __('admin.system.storage'), 'ok' => is_writable(storage_path('app')), 'detail' => storage_path('app')];
         $rows[] = ['key' => 'db', 'label' => __('admin.system.database'), 'ok' => true, 'detail' => $driver === 'sqlite'
             ? 'SQLite · '.$db->getConfig('database')
@@ -66,5 +69,16 @@ class SystemCheck
             'detail' => filled(config('services.microsoft.client_id')) ? 'Microsoft Entra ID' : '—', 'optional' => true];
 
         return $rows;
+    }
+
+    /** The largest upload PHP accepts, in MB (the smaller of upload_max_filesize and post_max_size). */
+    public static function uploadLimitMb(): int
+    {
+        $bytes = fn (string $v) => (int) $v * match (strtolower(substr(trim($v), -1))) {
+            'g' => 1024 ** 3, 'm' => 1024 ** 2, 'k' => 1024, default => 1,
+        };
+        $limits = array_filter([$bytes((string) ini_get('upload_max_filesize')), $bytes((string) ini_get('post_max_size'))]);
+
+        return $limits ? (int) floor(min($limits) / 1024 / 1024) : 0;
     }
 }

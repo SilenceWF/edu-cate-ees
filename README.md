@@ -77,6 +77,10 @@ docker compose exec app php artisan pack:install packs/demo
 
 The app is now on port `8080` (change `HTTP_PORT` in `.env`). Put your own pack in `packs/` (mounted read-only into the container) or upload it as a `.zip` in **Admin → Settings**.
 
+### Running behind nginx
+
+nginx accepts only 1 MB uploads by default, which is too small for a pack with documents (you get «413 Request Entity Too Large»). In the site's `server { … }` block add `client_max_body_size 64m;`, then `sudo nginx -t && sudo systemctl reload nginx`. In PHP-FPM set `upload_max_filesize = 50M` and `post_max_size = 55M` (e.g. `/etc/php/8.3/fpm/conf.d/99-edu-cate-ees.ini`) and reload `php8.3-fpm`. You can always install a pack from the server instead: `sudo -u www-data php artisan pack:install <file.zip>`.
+
 ## Set it up for your company
 
 1. Copy `packs/_skeleton` to `packs/<your-company>` and fill it in. [docs/PACK_GUIDE.md](docs/PACK_GUIDE.md) explains every file.

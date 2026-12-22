@@ -223,6 +223,8 @@ return [
         'bad_type' => 'Επιτρέπονται μόνο αρχεία ICO, PNG ή SVG.',
     ],
     'system' => [
+        'upload' => 'Μέγιστο αρχείο για ανέβασμα: :mb MB (PHP)', 'upload_proxy' => 'Αν ο web server (π.χ. nginx) δίνει «413 Request Entity Too Large», αυξήστε και εκεί το όριο (client_max_body_size 64m).',
+        'upload_low' => 'Χαμηλό όριο για πακέτα με έγγραφα. Στο php.ini: upload_max_filesize = 50M και post_max_size = 55M· στο nginx: client_max_body_size 64m.',
         'migrations' => 'Βάση δεδομένων ενημερωμένη', 'migrations_pending' => 'Εκκρεμούν :count ενημερώσεις βάσης (:names). Τρέξτε php artisan migrate --force.',
         'migrations_banner' => 'Η βάση δεδομένων δεν είναι ενημερωμένη (:count εκκρεμείς αλλαγές) και κάποιες σελίδες μπορεί να μη λειτουργούν. Στον φάκελο της εφαρμογής τρέξτε:',
         'title' => 'Έλεγχος συστήματος',
@@ -249,6 +251,7 @@ return [
         'new_pin' => 'Νέο PIN', 'repeat_pin' => 'Επανάληψη', 'pin_format' => 'Το PIN πρέπει να έχει 4 έως 8 ψηφία.', 'pin_saved' => 'Το PIN άλλαξε.',
         'threshold' => 'Όριο επιτυχίας τεστ', 'saved' => 'Αποθηκεύτηκε.',
         'pack' => 'Εταιρικό πακέτο',
+        'pack_limit' => 'Μέγιστο μέγεθος :mb MB (και όσο επιτρέπει ο web server). Για μεγαλύτερο πακέτο, στον server:',
         'pack_lead' => 'Ανεβάστε νέα έκδοση (.zip) για να ενημερώσετε περιεχόμενο και εμφάνιση. Η πρόοδος των εργαζομένων δεν επηρεάζεται.',
         'pack_upload' => 'Ανέβασμα', 'pack_export' => 'Εξαγωγή τρέχοντος περιεχομένου ως πακέτο',
         'integrity' => 'Ακεραιότητα αρχείου ενεργειών',
