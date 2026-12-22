@@ -186,6 +186,7 @@
             </div>
         </form>
         <p class="mt-3 text-sm text-muted">{{ __('admin.hub.schedule_hint') }}</p>
+        <p class="mt-2 text-sm text-muted">{{ __('admin.hub.link_to') }} <code class="break-all font-bold" translate="no">{{ rtrim((string) config('app.url'), '/') }}/</code></p>
     </section>
 
     <section class="card">

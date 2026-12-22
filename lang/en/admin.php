@@ -270,7 +270,7 @@ return [
         'secret_hint' => 'In the Hub: Administration → Settings → Connected apps → Connect. Use the same id there, and paste the secret it shows. Leave this empty to keep the one you have.',
         'save' => 'Save', 'saved' => 'Hub settings saved.',
         'test' => 'Save and test', 'test_ok' => 'The Hub answered and accepted the secret.',
-        'sync_now' => 'Save and send now', 'synced' => 'Sent. The Hub knows :count of these people.',
+        'sync_now' => 'Save and send now', 'link_to' => 'In the Hub, the "Open" button leads here (APP_URL in this app\'s .env):', 'synced' => 'Sent. The Hub knows :count of these people.',
         'enable_first' => 'Turn the alerts on first.',
         'need_both' => 'To switch it on, give the Hub address and the secret.',
         'url_invalid' => 'The address must start with http:// or https://',
