@@ -10,7 +10,7 @@ Everything company-specific (name, logo, colours, policies, modules, questions, 
 
 ## Features
 
-- **Three-step employee journey.** Policies (expandable key rules, link to the full document, signed declaration) → slide-card modules → randomised quiz with instant feedback, explanations and unlimited retries → PDF certificate.
+- **Three-step employee journey.** Policies (expandable key rules, link to the full document, signed declaration) → slide-card modules → randomised quiz, with every answer explained as soon as it is handed in, and unlimited retries → PDF certificate.
 - **Supervised kiosk mode** for production and warehouse staff without email. A supervisor unlocks a shared tablet with a PIN. Each worker finds their name and enters their own employee code, then reads the rules, answers the questions and signs off. The tablet stays locked to the kiosk until the PIN is entered again.
 - **Admin and HR dashboard.** KPIs, progress per training group with org-chart colours, a filterable roster and reminders.
 - **Excel roster import** with a dry-run preview. It reads the department colour from each cell's fill and maps tracks from a "training type" column. Re-importing never loses progress.
