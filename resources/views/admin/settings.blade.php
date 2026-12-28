@@ -99,9 +99,9 @@
         @if ($report)
             <div class="mt-4 rounded-2xl border border-line p-4 text-sm">
                 <p class="font-bold">@if ($report['dry_run']){{ __('admin.entra.dry_run_note') }} @endif{{ __('admin.entra.summary', ['accounts' => $report['accounts'], 'eligible' => $report['eligible'], 'skipped' => $report['skipped']]) }}</p>
-                @foreach (['new_candidates', 'linked', 'email_updated', 'reactivate', 'deactivate', 'not_found'] as $key)
-                    @if ($report[$key])
-                        <details class="mt-2" @if (in_array($key, ['deactivate', 'new_candidates'])) open @endif>
+                @foreach (['new_candidates', 'linked', 'email_updated', 'reactivate', 'deactivate', 'inactive_here', 'not_found'] as $key)
+                    @if (! empty($report[$key]))
+                        <details class="mt-2" @if (in_array($key, ['deactivate', 'new_candidates', 'inactive_here'])) open @endif>
                             <summary class="cursor-pointer font-bold">{{ __('admin.entra.report.'.$key) }} ({{ count($report[$key]) }})</summary>
                             <ul class="mt-1 list-disc pl-5 text-muted">@foreach ($report[$key] as $line)<li>{{ $line }}</li>@endforeach</ul>
                         </details>

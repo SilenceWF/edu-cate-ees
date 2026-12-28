@@ -276,4 +276,17 @@ class EntraSyncTest extends TestCase
         $this->artisan('entra:sync --dry-run')->assertSuccessful();
         $this->assertSame(0, EntraCandidate::count());
     }
+
+    public function test_report_lists_people_inactive_here_but_active_in_microsoft_365(): void
+    {
+        $this->enable();
+        $employee = $this->employee();
+        $employee->update(['is_active' => false]);
+        $this->fakeGraph($this->directory());
+
+        $report = $this->sync();
+
+        $this->assertSame([$employee->name.' <'.$employee->email.'>'], $report['inactive_here']);
+        $this->assertFalse($employee->fresh()->is_active); // never re-activated automatically
+    }
 }

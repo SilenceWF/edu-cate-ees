@@ -34,8 +34,8 @@ class EntraSyncCommand extends Command
         $this->line(__('admin.entra.summary', [
             'accounts' => $report['accounts'], 'eligible' => $report['eligible'], 'skipped' => $report['skipped'],
         ]));
-        foreach (['new_candidates', 'linked', 'email_updated', 'reactivate', 'deactivate', 'not_found'] as $key) {
-            if ($report[$key]) {
+        foreach (['new_candidates', 'linked', 'email_updated', 'reactivate', 'deactivate', 'inactive_here', 'not_found'] as $key) {
+            if (! empty($report[$key])) {
                 $this->newLine();
                 $this->info(__('admin.entra.report.'.$key).' ('.count($report[$key]).')');
                 foreach ($report[$key] as $line) {

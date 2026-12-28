@@ -10,5 +10,8 @@
                 <li class="flex items-start gap-3">{!! icon_svg('triangle-alert', 'size-6 shrink-0') !!}<span>{{ $error }}</span></li>
             @endforeach
         </ul>
+        @if (session('email_owner_url'))
+            <a href="{{ session('email_owner_url') }}" class="btn-ghost btn-sm mt-3">{!! icon_svg('user', 'size-4') !!}{{ __('admin.employees.open_owner') }}</a>
+        @endif
     </div>
 @endif

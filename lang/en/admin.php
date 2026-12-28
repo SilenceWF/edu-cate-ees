@@ -28,6 +28,11 @@ return [
         'empty' => 'No results with these filters.',
     ],
     'employees' => [
+        'inactive_filter' => 'Inactive (:count)',
+        'inactive_matches' => '{1} 1 inactive person matches: show|[2,*] :count inactive people match: show',
+        'email_taken' => 'This email already belongs to :name.',
+        'email_taken_inactive' => 'This email already belongs to :name, who is inactive and therefore not shown in the list. Open the profile and re-activate them instead of adding a new person.',
+        'open_owner' => 'Open profile',
         'add' => 'Add employee',
         'add_title' => 'Add production / warehouse employee',
         'add_lead' => 'For people who are not on the org chart or have no company email. They get a kiosk code automatically.',
@@ -304,6 +309,7 @@ return [
         'report' => [
             'new_candidates' => 'New, waiting for approval', 'linked' => 'Linked to their account',
             'email_updated' => 'Email changed', 'reactivate' => 'Re-activated', 'deactivate' => 'Deactivation',
+            'inactive_here' => 'Inactive here, active in Microsoft 365 (check whether to re-activate)',
             'not_found' => 'Not found in Microsoft 365 (check their email)',
         ],
         'reasons' => ['deleted' => 'deleted', 'disabled' => 'disabled', 'unlicensed' => 'no licence', 'not_member' => 'external'],

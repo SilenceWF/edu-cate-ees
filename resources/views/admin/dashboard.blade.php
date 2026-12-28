@@ -73,7 +73,8 @@
         <select class="field" name="location" aria-label="{{ __('admin.cols.location') }}"><option value="">{{ __('admin.cols.location') }}</option>
             @foreach ($locations as $l)<option @selected(($filters['location'] ?? '') === $l)>{{ $l }}</option>@endforeach</select>
         <select class="field" name="status" aria-label="{{ __('admin.cols.status') }}"><option value="">{{ __('admin.cols.status') }}</option>
-            @foreach (['complete', 'in_progress', 'pending'] as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '') === $s)>{{ __('admin.status.'.$s) }}</option>@endforeach</select>
+            @foreach (['complete', 'in_progress', 'pending'] as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '') === $s)>{{ __('admin.status.'.$s) }}</option>@endforeach
+            @if ($inactiveCount)<option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>{{ __('admin.employees.inactive_filter', ['count' => $inactiveCount]) }}</option>@endif</select>
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
             <button class="btn-dark btn-sm">{!! icon_svg('filter', 'size-4') !!}{{ __('ui.action.filter') }}</button>
             @if (array_filter($filters))<a href="{{ route('admin.dashboard', ['campaign' => $campaign->id]) }}#people" class="btn-ghost btn-sm">{{ __('ui.action.clear') }}</a>@endif
@@ -91,7 +92,7 @@
             @forelse ($rows as $r)
                 @php([$u, $p] = [$r['user'], $r['p']])
                 <tr class="hover:bg-canvas/60">
-                    <td><a href="{{ route('admin.employees.show', $u) }}" class="font-extrabold hover:underline">{{ $u->name }}</a><br><span class="text-xs text-muted">{{ $u->email ?? __('admin.employees.no_email') }}</span></td>
+                    <td><a href="{{ route('admin.employees.show', $u) }}" class="font-extrabold hover:underline">{{ $u->name }}</a>@unless ($u->is_active) <span class="chip bg-slate-100 text-slate-700 !text-xs">{{ __('admin.employees.inactive') }}</span>@endunless<br><span class="text-xs text-muted">{{ $u->email ?? __('admin.employees.no_email') }}</span>@if (! $u->is_active && $u->deactivated_by_sync_at)<br><span class="text-xs text-muted">{{ __('admin.entra.deactivated_by_sync', ['date' => local_dt($u->deactivated_by_sync_at, 'd/m/Y')]) }}</span>@endif</td>
                     <td>@include('partials.dept', ['department' => $u->department])</td>
                     <td class="text-muted">{{ Str::limit(loc($u->group?->name), 28) }}</td>
                     @foreach ([$p['required_policies']->isEmpty() ? null : $p['policies_done'], $p['modules_done'], $p['quiz_passed']] as $ok)
@@ -103,7 +104,7 @@
                     @endforeach
                     <td>@include('partials.status', ['status' => $p['status']])</td>
                     <td class="text-right whitespace-nowrap">
-                        @if ($p['status'] !== 'complete' && $u->email)
+                        @if ($p['status'] !== 'complete' && $u->email && $u->is_active)
                             @if (! $canSendMail)
                                 <a class="btn-ghost btn-sm !min-h-9 !px-2.5" title="{{ __('admin.reminder.send') }}" aria-label="{{ __('admin.reminder.send') }}: {{ $u->name }}" href="{{ (new \App\Mail\TrainingReminderMail($u, $campaign, $p))->mailtoHref() }}">{!! icon_svg('mail', 'size-4') !!}</a>
                             @else
@@ -113,7 +114,8 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="!py-10 text-center text-muted">{{ __('admin.dashboard.empty') }}</td></tr>
+                <tr><td colspan="8" class="!py-10 text-center text-muted">{{ __('admin.dashboard.empty') }}
+                    @if ($inactiveMatches)<br><a class="font-bold text-ink underline" href="{{ route('admin.dashboard', array_merge($filters, ['status' => 'inactive', 'campaign' => $campaign->id])) }}#people">{{ trans_choice('admin.employees.inactive_matches', $inactiveMatches, ['count' => $inactiveMatches]) }}</a>@endif</td></tr>
             @endforelse
             </tbody>
         </table>

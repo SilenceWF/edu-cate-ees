@@ -127,4 +127,30 @@ class AdminTest extends TestCase
         $codes = collect(range(1, 20))->map(fn () => app(RosterImporter::class)->newEmployeeCode());
         $this->assertCount(20, $codes->unique());
     }
+
+    public function test_inactive_people_can_be_found_and_a_duplicate_email_names_its_owner(): void
+    {
+        $admin = $this->person('admin@helios-foods.example');
+        $gone = $this->employee();
+        $gone->update(['is_active' => false]);
+        $total = User::where('is_active', true)->count();
+
+        // Hidden from the normal list and the KPIs, but listed under «Inactive».
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertDontSee(route('admin.employees.show', $gone))
+            ->assertSee(__('admin.employees.inactive_filter', ['count' => 1]));
+        $this->actingAs($admin)->get('/admin?status=inactive')->assertOk()
+            ->assertSee(route('admin.employees.show', $gone))->assertSee(__('admin.employees.inactive'));
+        $this->actingAs($admin)->get('/admin?q='.urlencode($gone->name))->assertOk()
+            ->assertSee(trans_choice('admin.employees.inactive_matches', 1, ['count' => 1]));
+        $this->assertSame($total, User::where('is_active', true)->count());
+
+        // Adding the same email again says who has it and links to them.
+        $group = DB::table('training_groups')->value('id');
+        $this->actingAs($admin)->from('/admin/employees/create')->post('/admin/employees', [
+            'name' => 'Again', 'email' => strtoupper($gone->email), 'training_group_id' => $group, 'is_active' => 1,
+        ])->assertRedirect('/admin/employees/create')
+            ->assertSessionHasErrors(['email' => __('admin.employees.email_taken_inactive', ['name' => $gone->name])]);
+        $this->assertSame(route('admin.employees.show', $gone), session('email_owner_url'));
+    }
 }

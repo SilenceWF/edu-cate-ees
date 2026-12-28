@@ -94,7 +94,14 @@ class EmployeeController extends Controller
         $isAdmin = $request->user()->hasRole('admin');
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => ['nullable', 'email', 'max:255', function ($attribute, $value, $fail) use ($user) {
+                // Name the person who already has this address (often someone inactive, hidden from the list).
+                $owner = User::whereRaw('lower(email) = ?', [Str::lower((string) $value)])->whereKeyNot($user->id ?? 0)->first();
+                if ($owner) {
+                    $fail(__($owner->is_active ? 'admin.employees.email_taken' : 'admin.employees.email_taken_inactive', ['name' => $owner->name]));
+                    session()->flash('email_owner_url', route('admin.employees.show', $owner));
+                }
+            }],
             'employee_code' => ['nullable', 'string', 'max:32', Rule::unique('users')->ignore($user->id)],
             'training_group_id' => 'required|exists:training_groups,id',
             'department_id' => 'nullable|exists:departments,id',

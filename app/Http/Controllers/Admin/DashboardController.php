@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\EntraCandidate;
 use App\Models\TrainingGroup;
 use App\Models\TrainingSession;
+use App\Models\User;
 use App\Services\Roster;
 use App\Support\MailStatus;
 use Illuminate\Http\Request;
@@ -44,13 +45,24 @@ class DashboardController extends Controller
 
         $filters = $request->only(['group', 'department', 'location', 'status', 'q']);
         $needle = Str::lower((string) ($filters['q'] ?? ''));
-        $table = $rows->filter(fn ($r) => (empty($filters['group']) || $r['user']->training_group_id == $filters['group'])
+        // «Inactive» lists people who are switched off (left, or deactivated by the Microsoft 365 sync);
+        // they never count in the KPIs or group progress above.
+        $showInactive = ($filters['status'] ?? '') === 'inactive';
+        $source = $showInactive ? Roster::rows($campaign, inactive: true) : $rows;
+        $table = $source->filter(fn ($r) => (empty($filters['group']) || $r['user']->training_group_id == $filters['group'])
             && (empty($filters['department']) || $r['user']->department_id == $filters['department'])
             && (empty($filters['location']) || $r['user']->department?->location === $filters['location'])
-            && (empty($filters['status']) || $r['p']['status'] === $filters['status'])
+            && ($showInactive || empty($filters['status']) || $r['p']['status'] === $filters['status'])
             && ($needle === '' || Str::contains(Str::lower($r['user']->name.' '.$r['user']->email), $needle)))->values();
 
+        $inactiveMatches = ! $showInactive && $needle !== '' && $table->isEmpty()
+            ? User::where('is_active', false)->get(['name', 'email'])
+                ->filter(fn ($u) => Str::contains(Str::lower($u->name.' '.$u->email), $needle))->count()
+            : 0;
+
         return view('admin.dashboard', [
+            'inactiveCount' => User::where('is_active', false)->count(),
+            'inactiveMatches' => $inactiveMatches,
             'campaign' => $campaign,
             'canSendMail' => app(MailStatus::class)->canSend(),
             'entraPending' => EntraCandidate::pendingCount(),

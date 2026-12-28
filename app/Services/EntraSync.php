@@ -105,6 +105,7 @@ class EntraSync
             'deactivate' => [],
             'reactivate' => [],
             'not_found' => [],
+            'inactive_here' => [],
             'new_candidates' => [],
             'brake' => false,
             'applied_deactivations' => false,
@@ -151,6 +152,9 @@ class EntraSync
                 if (! $user->is_active && $user->deactivated_by_sync_at) {
                     $changes[] = ['reactivate', $user, $account];
                     $report['reactivate'][] = $user->name;
+                } elseif (! $user->is_active) {
+                    // Switched off here (by hand or an import), but working in Microsoft 365: the admin decides.
+                    $report['inactive_here'][] = $user->name.' <'.($user->email ?? $account['mail'] ?? $account['upn']).'>';
                 }
 
                 continue;
