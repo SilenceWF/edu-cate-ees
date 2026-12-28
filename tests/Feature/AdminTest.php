@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\Progress;
 use App\Services\RosterImporter;
 use App\Services\Training;
 use Illuminate\Database\QueryException;
@@ -152,5 +153,38 @@ class AdminTest extends TestCase
         ])->assertRedirect('/admin/employees/create')
             ->assertSessionHasErrors(['email' => __('admin.employees.email_taken_inactive', ['name' => $gone->name])]);
         $this->assertSame(route('admin.employees.show', $gone), session('email_owner_url'));
+    }
+
+    public function test_only_inactive_people_without_training_records_can_be_deleted(): void
+    {
+        $admin = $this->person('admin@helios-foods.example');
+        $group = DB::table('training_groups')->value('id');
+        $test = User::create(['name' => 'Test Account', 'email' => 'test@example.com', 'training_group_id' => $group, 'is_active' => false]);
+        $active = User::create(['name' => 'Still Here', 'training_group_id' => $group, 'is_active' => true]);
+        $leaver = $this->employee();
+        app(Training::class)->completeModule($leaver, Progress::forUser($leaver)['modules']->first());
+        $leaver->update(['is_active' => false]);
+
+        $this->assertTrue($test->canBeDeleted());
+        $this->assertFalse($leaver->fresh()->canBeDeleted());
+        $this->actingAs($admin)->get('/admin?status=inactive')->assertOk()
+            ->assertSee('name="ids[]" value="'.$test->id.'"', false)->assertDontSee('name="ids[]" value="'.$leaver->id.'"', false);
+
+        // HR cannot delete.
+        $this->actingAs($this->person('hr@helios-foods.example'))->post('/admin/employees/delete', ['ids' => [$test->id]])->assertForbidden();
+
+        $this->actingAs($admin)->post('/admin/employees/delete', ['ids' => [$test->id, $active->id, $leaver->id, $admin->id]])->assertRedirect();
+        $this->assertNull(User::find($test->id));
+        $this->assertNotNull(User::find($active->id));
+        $this->assertNotNull(User::find($leaver->id));
+        $this->assertNotNull(User::find($admin->id));
+        $log = AuditLog::where('action', 'user.deleted')->sole();
+        $this->assertSame('test@example.com', $log->metadata['email']);
+        $this->assertSame($test->id, $log->target_user_id);
+        $this->assertNull(Audit::firstBrokenLink());
+
+        // Single delete from the profile follows the same rule.
+        $this->actingAs($admin)->delete('/admin/employees/'.$leaver->id)->assertSessionHasErrors('delete');
+        $this->assertNotNull(User::find($leaver->id));
     }
 }

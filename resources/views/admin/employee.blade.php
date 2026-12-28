@@ -16,6 +16,13 @@
     <div class="flex gap-2">
         @if ($p['status'] === 'complete')<a href="{{ route('admin.employees.certificate', $user) }}" class="btn-ghost btn-sm">{!! icon_svg('award', 'size-4') !!}{{ __('admin.employees.certificate') }}</a>@endif
         <a href="{{ route('admin.employees.edit', $user) }}" class="btn-dark btn-sm">{!! icon_svg('pencil', 'size-4') !!}{{ __('ui.action.edit') }}</a>
+        @if (! $user->is_active && auth()->user()->hasRole('admin') && ! $user->is(auth()->user()))
+            @if ($user->canBeDeleted())
+                <form method="POST" action="{{ route('admin.employees.destroy', $user) }}" onsubmit="return confirm(@js(__('admin.employees.confirm_delete_one', ['name' => $user->name])))">@csrf @method('DELETE')<button class="btn-ghost btn-sm text-red-700">{!! icon_svg('trash-2', 'size-4') !!}{{ __('ui.action.delete') }}</button></form>
+            @else
+                <span class="btn-ghost btn-sm cursor-help opacity-60" title="{{ __('admin.employees.cannot_delete_evidence') }}">{!! icon_svg('lock', 'size-4') !!}{{ __('admin.employees.kept_as_evidence') }}</span>
+            @endif
+        @endif
     </div>
 </div>
 

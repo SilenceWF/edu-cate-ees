@@ -60,7 +60,14 @@ class DashboardController extends Controller
                 ->filter(fn ($u) => Str::contains(Str::lower($u->name.' '.$u->email), $needle))->count()
             : 0;
 
+        // In the «Inactive» view admins may delete people who have no training records (e.g. test accounts).
+        $deletable = $showInactive && $request->user()->hasRole('admin')
+            ? $table->pluck('user')->filter(fn (User $u) => ! $u->is($request->user()) && $u->canBeDeleted())->pluck('id')->all()
+            : [];
+
         return view('admin.dashboard', [
+            'showInactive' => $showInactive,
+            'deletable' => $deletable,
             'inactiveCount' => User::where('is_active', false)->count(),
             'inactiveMatches' => $inactiveMatches,
             'campaign' => $campaign,

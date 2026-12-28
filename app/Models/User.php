@@ -50,6 +50,19 @@ class User extends Authenticatable
         return $this->trackOverride ?? $this->group?->track;
     }
 
+    /** Any record auditors may ask for: acknowledgments, declarations, completions, attempts, attendance, submissions. */
+    public function hasTrainingEvidence(): bool
+    {
+        return $this->acknowledgments()->exists() || $this->declarations()->exists() || $this->completions()->exists()
+            || $this->attempts()->exists() || $this->attendances()->exists() || $this->toolkitSubmissions()->exists();
+    }
+
+    /** Only inactive people without any training evidence may be deleted (e.g. leftover test accounts). */
+    public function canBeDeleted(): bool
+    {
+        return ! $this->is_active && ! $this->hasTrainingEvidence();
+    }
+
     public function acknowledgments(): HasMany
     {
         return $this->hasMany(PolicyAcknowledgment::class);

@@ -52,6 +52,60 @@ class EmployeeController extends Controller
         return redirect()->route('admin.employees.show', $user)->with('status', __('admin.employees.updated'));
     }
 
+    public function destroy(Request $request, User $user)
+    {
+        if ($reason = $this->deleteRefusal($request, $user)) {
+            return back()->withErrors(['delete' => $reason]);
+        }
+        $this->delete($user);
+
+        return redirect()->to(route('admin.dashboard', ['status' => 'inactive']).'#people')
+            ->with('status', trans_choice('admin.employees.deleted', 1, ['count' => 1, 'names' => $user->name]));
+    }
+
+    public function destroyMany(Request $request)
+    {
+        $ids = $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer'], ['ids.required' => __('admin.employees.pick_someone')])['ids'];
+        $deleted = [];
+        $skipped = [];
+        foreach (User::whereIn('id', $ids)->orderBy('name')->get() as $user) {
+            if ($this->deleteRefusal($request, $user)) {
+                $skipped[] = $user->name;
+
+                continue;
+            }
+            $this->delete($user);
+            $deleted[] = $user->name;
+        }
+
+        $status = trans_choice('admin.employees.deleted', count($deleted), ['count' => count($deleted), 'names' => implode(', ', $deleted)]);
+        if ($skipped) {
+            $status .= ' '.__('admin.employees.delete_skipped', ['names' => implode(', ', $skipped)]);
+        }
+
+        return redirect()->to(route('admin.dashboard', ['status' => 'inactive']).'#people')->with('status', $status);
+    }
+
+    private function deleteRefusal(Request $request, User $user): ?string
+    {
+        return match (true) {
+            $user->is($request->user()) => __('admin.employees.cannot_delete_self'),
+            $user->is_active => __('admin.employees.cannot_delete_active'),
+            $user->hasTrainingEvidence() => __('admin.employees.cannot_delete_evidence'),
+            default => null,
+        };
+    }
+
+    /** Remove a person who has no training records. The audit log keeps who they were. */
+    private function delete(User $user): void
+    {
+        Audit::log('user.deleted', $user->id, [
+            'name' => $user->name, 'email' => $user->email, 'employee_code' => $user->employee_code,
+            'role' => $user->role, 'group' => loc($user->group?->name), 'department' => $user->department?->name,
+        ]);
+        $user->delete();
+    }
+
     public function remind(Request $request, User $user)
     {
         abort_unless($user->email, 422);

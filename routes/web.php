@@ -94,6 +94,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/content', [Admin\ContentController::class, 'index'])->name('content');
 
         Route::middleware('role:admin')->group(function () {
+            Route::delete('/employees/{user}', [Admin\EmployeeController::class, 'destroy'])->name('employees.destroy')->whereNumber('user');
+            Route::post('/employees/delete', [Admin\EmployeeController::class, 'destroyMany'])->name('employees.destroy-many');
             Route::post('/sessions', [Admin\SessionController::class, 'store'])->name('sessions.store');
             Route::put('/sessions/{session}/attendance', [Admin\SessionController::class, 'attendance'])->name('sessions.attendance');
             Route::delete('/sessions/{session}', [Admin\SessionController::class, 'destroy'])->name('sessions.destroy');

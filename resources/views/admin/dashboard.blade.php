@@ -81,9 +81,19 @@
         </div>
     </form>
 
+    @if ($showInactive && $deletable)
+        <form method="POST" action="{{ route('admin.employees.destroy-many') }}" id="bulk-delete" x-data="{ n: 0 }" @change="n = $el.ownerDocument.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']:checked').length"
+              class="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-red-200 bg-red-50 p-4"
+              onsubmit="return confirm(@js(__('admin.employees.confirm_delete')))">
+            @csrf
+            <span class="text-sm font-semibold text-red-900">{{ __('admin.employees.delete_hint') }}</span>
+            <button class="btn-ghost btn-sm ml-auto text-red-700" :disabled="n === 0">{!! icon_svg('trash-2', 'size-4') !!}<span>{{ __('admin.employees.delete_selected') }} (<span x-text="n"></span>)</span></button>
+        </form>
+    @endif
     <div class="card mt-4 overflow-x-auto !p-0">
         <table class="table-clean">
             <thead><tr>
+                @if ($showInactive && $deletable)<th class="w-10"><input type="checkbox" class="size-5 accent-[var(--brand)]" aria-label="{{ __('admin.entra.select_all') }}" onchange="document.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']').forEach(c => c.checked = this.checked); document.getElementById('bulk-delete').dispatchEvent(new Event('change'))"></th>@endif
                 <th>{{ __('admin.cols.name') }}</th><th>{{ __('admin.cols.department') }}</th><th>{{ __('admin.cols.group') }}</th>
                 <th class="text-center">{{ __('admin.cols.policies') }}</th><th class="text-center">{{ __('admin.cols.modules') }}</th><th class="text-center">{{ __('admin.cols.quiz') }}</th>
                 <th>{{ __('admin.cols.status') }}</th><th></th>
@@ -92,6 +102,7 @@
             @forelse ($rows as $r)
                 @php([$u, $p] = [$r['user'], $r['p']])
                 <tr class="hover:bg-canvas/60">
+                    @if ($showInactive && $deletable)<td>@if (in_array($u->id, $deletable, true))<input type="checkbox" form="bulk-delete" name="ids[]" value="{{ $u->id }}" class="size-5 accent-[var(--brand)]" aria-label="{{ $u->name }}">@else<span class="inline-flex text-slate-400" title="{{ __('admin.employees.cannot_delete_evidence') }}">{!! icon_svg('lock', 'size-4') !!}</span>@endif</td>@endif
                     <td><a href="{{ route('admin.employees.show', $u) }}" class="font-extrabold hover:underline">{{ $u->name }}</a>@unless ($u->is_active) <span class="chip bg-slate-100 text-slate-700 !text-xs">{{ __('admin.employees.inactive') }}</span>@endunless<br><span class="text-xs text-muted">{{ $u->email ?? __('admin.employees.no_email') }}</span>@if (! $u->is_active && $u->deactivated_by_sync_at)<br><span class="text-xs text-muted">{{ __('admin.entra.deactivated_by_sync', ['date' => local_dt($u->deactivated_by_sync_at, 'd/m/Y')]) }}</span>@endif</td>
                     <td>@include('partials.dept', ['department' => $u->department])</td>
                     <td class="text-muted">{{ Str::limit(loc($u->group?->name), 28) }}</td>
@@ -114,7 +125,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="!py-10 text-center text-muted">{{ __('admin.dashboard.empty') }}
+                <tr><td colspan="9" class="!py-10 text-center text-muted">{{ __('admin.dashboard.empty') }}
                     @if ($inactiveMatches)<br><a class="font-bold text-ink underline" href="{{ route('admin.dashboard', array_merge($filters, ['status' => 'inactive', 'campaign' => $campaign->id])) }}#people">{{ trans_choice('admin.employees.inactive_matches', $inactiveMatches, ['count' => $inactiveMatches]) }}</a>@endif</td></tr>
             @endforelse
             </tbody>
