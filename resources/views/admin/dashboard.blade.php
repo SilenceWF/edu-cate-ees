@@ -82,7 +82,8 @@
     </form>
 
     @if ($showInactive && $deletable)
-        <form method="POST" action="{{ route('admin.employees.destroy-many') }}" id="bulk-delete" x-data="{ n: 0 }" @change="n = $el.ownerDocument.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']:checked').length"
+        <form method="POST" action="{{ route('admin.employees.destroy-many') }}" id="bulk-delete" x-data="{ n: 0, count() { this.n = document.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']:checked').length } }"
+              x-init="count()" @change.window="count()"
               class="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-red-200 bg-red-50 p-4"
               onsubmit="return confirm(@js(__('admin.employees.confirm_delete')))">
             @csrf
@@ -93,7 +94,7 @@
     <div class="card mt-4 overflow-x-auto !p-0">
         <table class="table-clean">
             <thead><tr>
-                @if ($showInactive && $deletable)<th class="w-10"><input type="checkbox" class="size-5 accent-[var(--brand)]" aria-label="{{ __('admin.entra.select_all') }}" onchange="document.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']').forEach(c => c.checked = this.checked); document.getElementById('bulk-delete').dispatchEvent(new Event('change'))"></th>@endif
+                @if ($showInactive && $deletable)<th class="w-10"><input type="checkbox" class="size-5 accent-[var(--brand)]" aria-label="{{ __('admin.entra.select_all') }}" onchange="document.querySelectorAll('input[form=bulk-delete][name=\'ids[]\']').forEach(c => c.checked = this.checked)"></th>@endif
                 <th>{{ __('admin.cols.name') }}</th><th>{{ __('admin.cols.department') }}</th><th>{{ __('admin.cols.group') }}</th>
                 <th class="text-center">{{ __('admin.cols.policies') }}</th><th class="text-center">{{ __('admin.cols.modules') }}</th><th class="text-center">{{ __('admin.cols.quiz') }}</th>
                 <th>{{ __('admin.cols.status') }}</th><th></th>
